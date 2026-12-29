@@ -663,6 +663,17 @@ export function KidsAcademyView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Left: Step-by-Step Guided Coach (No Voice, Plain-English Visual Coach) */}
         <aside className="lg:col-span-4 space-y-3">
+          {activeProject.kidExplainer && (
+            <div className="rounded-2xl bg-sky-50 border border-sky-200 p-3.5 space-y-1 shadow-sm">
+              <div className="text-[11px] font-bold text-sky-700 flex items-center gap-1.5">
+                <span>🎯</span>
+                <span>Friendly Coach: What We&apos;re Building</span>
+              </div>
+              <p className="text-xs text-slate-700 leading-relaxed">
+                {activeProject.kidExplainer}
+              </p>
+            </div>
+          )}
           <div className="rounded-2xl bg-white border border-slate-200 p-4 space-y-2.5 shadow-sm">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-sm flex items-center gap-1.5">
@@ -921,10 +932,10 @@ export function KidsAcademyView({
             </div>
           ) : (
             <div className="rounded-2xl bg-white border border-slate-200 p-4 space-y-2 shadow-sm">
-              <div className="text-xs font-bold text-sky-600">💡 HOW THIS CIRCUIT WORKS</div>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <div className="text-xs font-bold text-sky-600">🎯 YOUR MISSION (WHAT WE&apos;RE BUILDING!)</div>
+              <p className="text-xs text-slate-700 leading-relaxed">
                 {activeProject.kidExplainer ??
-                  "Add parts from the Parts Tray below, drag them onto breadboard holes, and click any glowing terminal to connect wires!"}
+                  "Add parts from the Parts Tray below, drag them onto the board, and click any glowing terminal dot to connect wires!"}
               </p>
               <div className="grid grid-cols-2 gap-2 pt-1 text-xs font-mono">
                 <div className="p-2 rounded-xl bg-slate-50 border border-slate-200">

@@ -86,7 +86,7 @@ export const EXTRA_ACADEMY_PRESETS: CircuitProject[] = [
   {
     id: "van-cargo-door-alarm",
     name: "Van Cargo Door Warning + Alarm",
-    subtitle: "Exact 12V automotive layout using a real 4-way Fuse Box (F1 1A, F2 3A, F3 5A + GND bus), dual isolated reed contacts, K1 SPDT relay & 60s timer T1.",
+    subtitle: "Protect the tools inside a delivery van! Blast a 60-second siren if someone opens the back door when parked, or light a gentle dash warning when driving.",
     category: "kids",
     difficulty: "Pro",
     durationMin: 30,
@@ -229,14 +229,14 @@ export const EXTRA_ACADEMY_PRESETS: CircuitProject[] = [
     firmwareCpp: `// Pure Hardwired 12V Automotive Safety Logic (No MCU Needed!)\n// Ignition OFF + S1 ON + Door Open -> T1 fires one 60s siren pulse.\n// Ignition RUN or START -> K1 energizes, opening 30-87a (kills T1 & siren) and lighting L1 if door open!`,
     firmwarePython: `# Bench Qualification Truth Table:\n# RUN/START + Door Open -> L1 ON, Siren OFF (T1 unpowered)\n# OFF + S1 ON + Door Open -> One 60s siren pulse, then lockout if held >90s`,
     blocks: {
-      trigger: "when rear cargo door opens",
-      condition: "IGN OFF & S1 ARM ON (K1 NC 30–87a closed)",
+      trigger: "when someone opens the back cargo door",
+      condition: "key is OFF & secret switch S1 is ON",
       actions: [
-        { color: "bg-rose-500", icon: "🚨", text: "T1 fires one 60s siren pulse (lockout if held)" },
-        { color: "bg-amber-500", icon: "🔑", text: "IGN RUN/START opens K1-87a & lights L1 warning" },
+        { color: "bg-rose-500", icon: "🚨", text: "sound the siren for 60 seconds (then rest so the battery lives!)" },
+        { color: "bg-amber-500", icon: "🔑", text: "if the key is ON (driving), keep the siren quiet & light the red dash LED" },
       ],
     },
-    kidExplainer: "Real commercial vans use two isolated contacts on one magnetic door sensor so the dash warning LED (ignition branch) and the siren alarm (constant +12V branch) never interfere with each other!",
+    kidExplainer: "Imagine you own a work van full of expensive tools! You want TWO smart jobs from one back-door magnet: (1) While driving, a red light on the dash warns you if you forgot to close the back door. (2) While parked with the key OFF and your hidden ARM switch (S1) flipped ON, opening the back door blasts a loud siren for 60 seconds so thieves run away without draining your battery! A central Fuse Box acts like your home's breaker box, and the Relay acts like a smart referee that silences the siren whenever the key is turned ON.",
   },
 
   // 1. Solar Sunbeam Garden Light
@@ -277,7 +277,7 @@ export const EXTRA_ACADEMY_PRESETS: CircuitProject[] = [
   {
     id: "solar-supercap-bank",
     name: "Solar Supercapacitor Bank",
-    subtitle: "Use a Solar Panel + blocking Diode to charge a 1F Supercapacitor energy bank!",
+    subtitle: "Catch sunlight with a solar panel and save that energy inside a super-fast mini battery to glow a night LED!",
     category: "kids",
     difficulty: "Beginner",
     durationMin: 15,
@@ -349,7 +349,7 @@ export const EXTRA_ACADEMY_PRESETS: CircuitProject[] = [
   {
     id: "car-headlight-delay",
     name: "Car Headlight Timed Delay",
-    subtitle: "Wire a 12V Car Battery + Timed Delay Relay to automatically switch on a glowing 12V Headlight!",
+    subtitle: "Build a smart car headlight that waits 2 seconds before turning on—just like real cars!",
     category: "kids",
     difficulty: "Beginner",
     durationMin: 15,
@@ -420,7 +420,7 @@ export const EXTRA_ACADEMY_PRESETS: CircuitProject[] = [
   {
     id: "car-usb-buck-charger",
     name: "12V Car-to-5V USB Charger",
-    subtitle: "Safely step a 12V Car Battery down to regulated 5.0V using a DC-DC Buck Converter & LCD!",
+    subtitle: "Safely turn a big 12V car battery into gentle 5V USB phone-charging power and show it on a screen!",
     category: "kids",
     difficulty: "Intermediate",
     durationMin: 18,
@@ -604,7 +604,7 @@ export const EXTRA_ACADEMY_PRESETS: CircuitProject[] = [
   {
     id: "ne555-blinker-beacon",
     name: "NE555 Strobe Beacon (No Code!)",
-    subtitle: "Step 9V down to 5V with a 7805 Regulator and blink an LED using the legendary NE555 Timer chip!",
+    subtitle: "Make a cool blinking emergency beacon using the classic 555 timer chip—no coding needed!",
     category: "kids",
     difficulty: "Intermediate",
     durationMin: 18,
@@ -795,7 +795,7 @@ export const EXTRA_ACADEMY_PRESETS: CircuitProject[] = [
 ];
 
 export const EXTRA_ACADEMY_GALLERY_CARDS = [
-  { id: "van-cargo-door-alarm", title: "Van Cargo Door Warning + Alarm", difficulty: "Advanced", time: "30 min", hardware: "12V Batt + IGN + K1 SPDT + T1 One-Shot + Dual Reed", emoji: "🚐", accent: "from-rose-500/20 to-amber-500/20 border-rose-400/40", presetId: "van-cargo-door-alarm" },
+  { id: "van-cargo-door-alarm", title: "Van Cargo Door Warning + Alarm", difficulty: "Advanced", time: "30 min", hardware: "12V Battery + Fuse Box + Relay + Timer + Door Magnet", emoji: "🚐", accent: "from-rose-500/20 to-amber-500/20 border-rose-400/40", presetId: "van-cargo-door-alarm" },
   { id: "breadboard-basics-quest", title: "How to Use a Breadboard", difficulty: "Starter", time: "8 min", hardware: "9V Battery + Breadboard Rails + LED", emoji: "🧰", accent: "from-cyan-500/20 to-emerald-500/20 border-cyan-400/40", presetId: "breadboard-basics-quest" },
   { id: "solar-sunbeam-lamp", title: "Solar Sunbeam Garden Light", difficulty: "Starter", time: "10 min", hardware: "Solar Panel 5V + Resistor + LED", emoji: "☀️", accent: "from-yellow-400/25 to-amber-500/20 border-amber-400/40", presetId: "solar-sunbeam-lamp" },
   { id: "solar-supercap-bank", title: "Solar Supercapacitor Bank", difficulty: "Beginner", time: "15 min", hardware: "Solar Panel + Diode + 1F Supercap", emoji: "🔋", accent: "from-emerald-400/25 to-yellow-400/20 border-emerald-400/40", presetId: "solar-supercap-bank" },
@@ -818,9 +818,9 @@ export const EXTRA_ACADEMY_CURRICULUM: Record<string, AcademyBuildStep[]> = {
   "van-cargo-door-alarm": [
     {
       id: "vc-1",
-      title: "1. Wire the Fuse Box & Ignition Warning Branch (F1 1A → L1 & K1-86)",
-      why: "Real vehicles route power and ground through one central Fuse Box! BATT+ feeds constant 12V (F2/F3), IGN+ feeds switched 12V (F1 1A), and every negative wire returns to the Fuse Box GND bus.",
-      howTo: "Add the 6 parts below, then follow the exact pin-to-pin wiring list right below this step! Every pin dot on the board is labeled.",
+      title: "1. Build the Safety Fuse Box & Driver's Warning Light",
+      why: "First, let's build the van's power hub! Think of the Fuse Box like your home's breaker box: it sends safe power to every wire and gives every negative wire one shared road back to the battery. The Relay (K1) acts like a smart referee—when you turn the key to drive, it wakes up to light your red dash warning AND keep the loud alarm quiet!",
+      howTo: "Add the 6 parts below, then snap in the wires from the checklist underneath. Every pin dot on the board is labeled so you can't get lost!",
       neededKinds: ["battery_car", "ignition_switch", "fuse_box", "led_12v", "relay_12v_spdt", "dual_door_sensor"],
       blueprintCompIds: ["bat_van", "ign_sw", "fbox", "l1", "k1", "door1"],
       blueprintWireIds: ["vc_g0", "vc_b1", "vc_i1", "vc_i2", "vc_i3", "vc_i4", "vc_la", "vc_ga", "vc_k85"],
@@ -833,9 +833,9 @@ export const EXTRA_ACADEMY_CURRICULUM: Record<string, AcademyBuildStep[]> = {
     },
     {
       id: "vc-2",
-      title: "2. Wire the Armed Constant +12V Branch (F2 3A → S1 → K1-30 → 87a → T1)",
-      why: "F2 (3A) inside the Fuse Box feeds S1 hidden arm switch → K1-30. Only when Ignition is OFF (K1 released) does 30–87a power T1 V+ & COM. Keep pin 87 unused & insulated!",
-      howTo: "Place S1 ARM switch in the cabin and T1 One-Shot Timer in the cargo box — wire Fuse Box F2 → S1 → K1-30, K1-87a → T1 V+ & COM, and T1 GND → Fuse Box GND.",
+      title: "2. Add the Secret Arm Switch (S1) & 60-Second Timer",
+      why: "Why is there a hidden switch (S1)? Because if you're unloading tools all day, you don't want the alarm blasting every time you open the door! Tucked under the dash, S1 lets the driver turn the alarm ON or OFF like a secret code. The Timer (T1) makes sure the siren only rings for 60 seconds instead of draining the van's battery all night.",
+      howTo: "Drop S1 (the Arm Switch) in the cabin and T1 (the Timer) in the cargo box. Connect Fuse Box F2 → S1 → Relay pin 30, then Relay 87a → Timer V+ & COM, and Timer GND → Fuse Box GND.",
       neededKinds: ["switch", "oneshot_timer"],
       blueprintCompIds: ["s1", "t1"],
       blueprintWireIds: ["vc_a2", "vc_a3", "vc_t1", "vc_t2", "vc_tg"],
@@ -846,9 +846,9 @@ export const EXTRA_ACADEMY_CURRICULUM: Record<string, AcademyBuildStep[]> = {
     },
     {
       id: "vc-3",
-      title: "3. Wire Rear Door Contact B → T1 TRIG & T1 NO → 12V Siren",
-      why: "Keeping Contact B at the rear roll-up door completely isolated from Contact A prevents back-feeding between the dash warning LED and the alarm trigger.",
-      howTo: "Add the 12V Siren, wire T1 TRIG → Contact B → Fuse Box GND, and T1 NO → Siren+ → Fuse Box GND. Run the Bench Test below!",
+      title: "3. Connect the Back Door Sensor to the Loud Siren",
+      why: "Notice how our Door Sensor has TWO separate switches inside (A and B)? Side A tells the dash light you're driving with the door open. Side B tells the siren someone opened the door while parked. Keeping them separate stops them from confusing each other!",
+      howTo: "Add the 12V Siren in the cargo box! Wire Timer TRIG → Door Sensor B1 (and B2 → Fuse Box GND), then Timer NO → Siren (+) (and Siren (−) → Fuse Box GND).",
       neededKinds: ["car_horn"],
       blueprintCompIds: ["siren1"],
       blueprintWireIds: ["vc_tb", "vc_gb", "vc_s1", "vc_s2"],
@@ -856,9 +856,9 @@ export const EXTRA_ACADEMY_CURRICULUM: Record<string, AcademyBuildStep[]> = {
     },
     {
       id: "vc-4",
-      title: "4. Bench-Qualify: Turn Key OFF, S1 ON, and Open Cargo Door!",
-      why: "Verify every row of the acceptance table — Ignition RUN/START must always silence the siren and light L1 when the door is open.",
-      howTo: "Double-click Door Reed A+B to OPEN it while Ignition is OFF and S1 is ON (then try turning Ignition to RUN/START to confirm interlock!).",
+      title: "4. Test It Like a Real Mechanic!",
+      why: "Let's make sure your van alarm passes both real-life tests: (1) Parked with the key OFF and secret switch ON, opening the back door should blast the siren! (2) Turn the key to RUN (driving), and the referee relay should silence the siren and light your red dash warning LED instead.",
+      howTo: "Click Start/Run if it's paused, make sure Key is OFF and S1 is ON, then double-click the Door Sensor to OPEN the back door! (Then try turning the Key to RUN to watch the relay silence the siren!)",
       neededKinds: [],
       blueprintCompIds: [],
       blueprintWireIds: [],
