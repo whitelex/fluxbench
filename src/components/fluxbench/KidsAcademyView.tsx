@@ -769,11 +769,18 @@ export function KidsAcademyView({
                                 Exact Wiring ({stepWires.length} {stepWires.length === 1 ? "wire" : "wires"})
                               </div>
                               {stepWires.map((bw) => {
-                                const connected = wires.some(
-                                  (w) =>
-                                    (w.fromComp === bw.fromComp && w.fromPin === bw.fromPin && w.toComp === bw.toComp && w.toPin === bw.toPin) ||
-                                    (w.fromComp === bw.toComp && w.fromPin === bw.toPin && w.toComp === bw.fromComp && w.toPin === bw.fromPin)
-                                );
+                                // Match wires directly OR via the same breadboard strip/rail (e.g. any hole on RAIL_TOP_POS or same a-e/f-j column!)
+                                const stripOf = (compId: string, pin: string): string => {
+                                  if (compId === "__breadboard__") return `BB:${pin.split("@")[0]}`;
+                                  return `${compId}:${pin}`;
+                                };
+                                const bwA = stripOf(bw.fromComp, bw.fromPin);
+                                const bwB = stripOf(bw.toComp, bw.toPin);
+                                const connected = wires.some((w) => {
+                                  const wA = stripOf(w.fromComp, w.fromPin);
+                                  const wB = stripOf(w.toComp, w.toPin);
+                                  return (wA === bwA && wB === bwB) || (wA === bwB && wB === bwA);
+                                });
                                 return (
                                   <div
                                     key={bw.id}

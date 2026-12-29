@@ -145,21 +145,33 @@ export function runCircuitSimulation(
     }
   }
 
-  // Ground net resolution
+  // Ground net resolution:
+  // Only explicit `ground` symbols share a global 0V chassis net.
+  // Do NOT silently union disconnected battery (−) or module GND pins —
+  // learners must actually wire their return path to close the loop!
   let gndRoot: string | null = null;
   for (const c of activeComponents) {
     if (c.kind === "ground") {
       const r = ds.find(pinKey(c.id, c.pins[0] ?? "GND"));
       if (!gndRoot) gndRoot = r;
       else ds.union(gndRoot, r);
-    } else if (c.pins.includes("GND")) {
-      const r = ds.find(pinKey(c.id, "GND"));
-      if (!gndRoot) gndRoot = r;
-      else ds.union(gndRoot, r);
-    } else if (isBatteryOrSource(c.kind) && c.pins.includes("-")) {
-      const r = ds.find(pinKey(c.id, "-"));
-      if (!gndRoot) gndRoot = r;
-      else ds.union(gndRoot, r);
+    }
+  }
+  // If no explicit ground symbol exists, pick ONE reference node as 0V without merging other nets
+  if (!gndRoot) {
+    for (const c of activeComponents) {
+      if (isBatteryOrSource(c.kind) && c.pins.includes("-")) {
+        gndRoot = ds.find(pinKey(c.id, "-"));
+        break;
+      }
+    }
+  }
+  if (!gndRoot) {
+    for (const c of activeComponents) {
+      if (c.pins.includes("GND")) {
+        gndRoot = ds.find(pinKey(c.id, "GND"));
+        break;
+      }
     }
   }
   if (gndRoot) gndRoot = ds.find(gndRoot);
