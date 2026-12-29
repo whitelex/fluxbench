@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import {
   CheckCircle2,
   Eye,
+  HelpCircle,
   Lightbulb,
   PlayCircle,
   Plus,
@@ -12,6 +13,7 @@ import {
   Trash2,
   Wand2,
   Waypoints,
+  X,
 } from "lucide-react";
 import { ACADEMY_CURRICULUM, type AcademyBuildStep } from "@/lib/sim/academyCurriculum";
 import { playStepSuccessChime, playTone } from "@/lib/sim/audio";
@@ -196,6 +198,7 @@ export function KidsAcademyView({
   const [traySearch, setTraySearch] = useState("");
   const [showGhosts, setShowGhosts] = useState(true);
   const [showBreadboard, setShowBreadboard] = useState(false);
+  const [infoKind, setInfoKind] = useState<ComponentKind | null>(null);
   const [pianoPlayed, setPianoPlayed] = useState(false);
   const [thresholdVal, setThresholdVal] = useState<number>(
     activeProject.blocks.thresholdValue ?? 300
@@ -1335,7 +1338,7 @@ export function KidsAcademyView({
                         activeStep.neededKinds.includes(bp.kind))
                   );
                   return (
-                    <button
+                    <div
                       key={bp.id}
                       onClick={() => onAddBlueprintComponent(bp)}
                       className={`group relative rounded-xl p-2 border text-center flex flex-col items-center justify-between gap-1 transition cursor-pointer ${
@@ -1352,10 +1355,21 @@ export function KidsAcademyView({
                         </span>
                       )}
                       {isPlaced && (
-                        <span className="absolute top-1 right-1 text-[10px] font-bold text-emerald-700">
+                        <span className="absolute top-1 left-1.5 text-[10px] font-bold text-emerald-700">
                           ✓
                         </span>
                       )}
+                      <button
+                        type="button"
+                        title={`What is ${bp.label}?`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setInfoKind(bp.kind);
+                        }}
+                        className="absolute top-1 right-1 p-0.5 rounded-md text-slate-400 hover:text-violet-700 hover:bg-violet-100 transition cursor-pointer"
+                      >
+                        <HelpCircle className="w-3.5 h-3.5" />
+                      </button>
                       <div className="h-10 flex items-center justify-center group-hover:scale-105 transition-transform">
                         <ComponentThumbnail
                           kind={bp.kind}
@@ -1370,18 +1384,29 @@ export function KidsAcademyView({
                         <Plus className="w-2.5 h-2.5" />
                         <span>{isPlaced ? "Add Another" : "Place on Board"}</span>
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-[210px] overflow-y-auto pr-1">
+              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-[260px] overflow-y-auto pr-1">
                 {filteredAllParts.map((item) => (
-                  <button
+                  <div
                     key={`${item.kind}-${item.label}`}
                     onClick={() => onAddGenericKind(item.kind)}
-                    className="group rounded-xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-teal-400 p-2 flex flex-col items-center gap-1 transition cursor-pointer"
+                    className="group relative rounded-xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-teal-400 p-2 flex flex-col items-center gap-1 transition cursor-pointer"
                   >
+                    <button
+                      type="button"
+                      title={`What is ${item.label}?`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setInfoKind(item.kind);
+                      }}
+                      className="absolute top-1 right-1 p-0.5 rounded-md text-slate-400 hover:text-violet-700 hover:bg-violet-100 transition cursor-pointer"
+                    >
+                      <HelpCircle className="w-3.5 h-3.5" />
+                    </button>
                     <ComponentThumbnail
                       kind={item.kind}
                       ledColor={item.ledColor}
@@ -1391,11 +1416,69 @@ export function KidsAcademyView({
                       {item.label}
                     </div>
                     <span className="text-[9px] font-mono text-teal-700">{item.badge}</span>
-                  </button>
+                  </div>
                 ))}
               </div>
             )}
           </div>
+
+          {/* Component Info Modal (opened by clicking "?" on any Academy part card) */}
+          {infoKind && COMPONENT_KNOWLEDGE[infoKind] && (
+            <div
+              className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+              onClick={() => setInfoKind(null)}
+            >
+              <div
+                className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl p-5 space-y-3 text-slate-900"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-14 h-12 rounded-xl bg-slate-900 flex items-center justify-center shrink-0">
+                      <ComponentThumbnail kind={infoKind} className="w-12 h-10" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-extrabold text-slate-900">
+                        {COMPONENT_KNOWLEDGE[infoKind].title}
+                      </h3>
+                      <span className="text-[11px] font-mono text-teal-700">
+                        {COMPONENT_KNOWLEDGE[infoKind].typicalSpec}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setInfoKind(null)}
+                    className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="space-y-2 text-xs leading-relaxed text-slate-700">
+                  <p>{COMPONENT_KNOWLEDGE[infoKind].summary}</p>
+                  <div className="rounded-xl bg-teal-50 border border-teal-200 p-2.5">
+                    <strong className="text-teal-900">How to wire it:</strong>{" "}
+                    {COMPONENT_KNOWLEDGE[infoKind].howToUse}
+                  </div>
+                  <div className="rounded-xl bg-amber-50 border border-amber-200 p-2.5">
+                    <strong className="text-amber-900">Think of it like:</strong>{" "}
+                    {COMPONENT_KNOWLEDGE[infoKind].analogy}
+                  </div>
+                </div>
+
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setInfoKind(null)}
+                    className="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer"
+                  >
+                    Got it!
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Interactive Visual Blocks ⇄ Real Python Drawer */}
           <div className="rounded-2xl bg-white border border-slate-200 p-4 space-y-3 shadow-sm">
