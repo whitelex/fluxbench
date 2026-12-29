@@ -108,6 +108,9 @@ function ensureIndexes(db: Db): Promise<void> {
         .collection("users")
         .createIndex({ resetTokenHash: 1 }, { sparse: true, name: "resetTokenHash" }),
       db
+        .collection("rate_limits")
+        .createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, name: "expiresAt_ttl" }),
+      db
         .collection("simulations")
         .createIndex({ userId: 1, updatedAt: -1 }, { name: "user_updated" }),
       db

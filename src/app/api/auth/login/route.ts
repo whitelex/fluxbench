@@ -7,10 +7,17 @@ import {
   verifyPassword,
 } from "@/lib/server/auth";
 import { getUsersCollection } from "@/lib/server/mongodb";
+import { allowAttempt } from "@/lib/server/rateLimit";
 
 export async function POST(req: NextRequest) {
   const startedAt = performance.now();
   try {
+    if (!(await allowAttempt(req, "login", 20, 60))) {
+      return NextResponse.json(
+        { error: "Too many sign-in attempts. Please wait a minute and try again." },
+        { status: 429 }
+      );
+    }
     const body = await req.json();
     const email = String(body?.email ?? "").trim().toLowerCase();
     const password = String(body?.password ?? "");

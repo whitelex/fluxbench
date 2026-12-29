@@ -7,6 +7,7 @@ import {
   sendPasswordResetEmail,
 } from "@/lib/server/mail";
 import { getUsersCollection } from "@/lib/server/mongodb";
+import { allowAttempt } from "@/lib/server/rateLimit";
 
 const PUBLIC_DEMO_EMAIL = "demo@fluxbench.dev";
 const GENERIC_OK_MSG =
@@ -14,6 +15,12 @@ const GENERIC_OK_MSG =
 
 export async function POST(req: NextRequest) {
   try {
+    if (!(await allowAttempt(req, "forgot_password", 6, 600))) {
+      return NextResponse.json(
+        { error: "Too many reset requests. Please try again in a few minutes." },
+        { status: 429 }
+      );
+    }
     const body = await req.json();
     const email = String(body?.email ?? "").trim().toLowerCase();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

@@ -53,6 +53,7 @@ interface BreadboardCanvasProps {
   guideGhosts?: { id: string; label: string; x: number; y: number }[];
   breadboardCols?: number;
   onChangeBreadboardCols?: (cols: number) => void;
+  showBreadboard?: boolean;
 }
 
 function getResistorBands(ohms: number): [string, string, string] {
@@ -142,6 +143,7 @@ export function BreadboardCanvas({
   guideGhosts = [],
   breadboardCols: controlledCols,
   onChangeBreadboardCols,
+  showBreadboard = true,
 }: BreadboardCanvasProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [internalCols, setInternalCols] = useState(BB_COLS);
@@ -600,7 +602,8 @@ export function BreadboardCanvas({
           `}</style>
         </defs>
 
-        {/* LAYER 1: Realistic Tactile Breadboard Base (Dynamic Width: 12 to 44 Columns!) */}
+        {/* LAYER 1: Realistic Tactile Breadboard Base (Optional — toggleable for direct point-to-point wiring!) */}
+        {showBreadboard && (
         <g transform="translate(115, 58)">
           <rect
             width={bbWidth}
@@ -757,6 +760,7 @@ export function BreadboardCanvas({
           <text x="10" y="244" fill="#ef4444" fontSize="12" fontWeight="700">+</text>
           <text x="10" y="258" fill="#3b82f6" fontSize="12" fontWeight="700">−</text>
         </g>
+        )}
 
         {/* Laser Emitter & Sliding Hand */}
         {hasLdr && (

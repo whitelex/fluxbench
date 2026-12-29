@@ -198,6 +198,7 @@ export function FluxBenchApp() {
   const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
   const [wireMode, setWireMode] = useState(false);
   const [orthogonalWires, setOrthogonalWires] = useState(false);
+  const [showBreadboard, setShowBreadboard] = useState(true);
   const [breadboardCols, setBreadboardCols] = useState(22);
   const [activeWireColor, setActiveWireColor] = useState<string>("#22d3ee");
   const [paletteSearch, setPaletteSearch] = useState("");
@@ -1740,6 +1741,17 @@ export function FluxBenchApp() {
                   </button>
                 )}
                 <button
+                  onClick={() => setShowBreadboard((b) => !b)}
+                  title="Show or hide breadboard (direct point-to-point wiring works either way!)"
+                  className={`px-2.5 py-1 rounded-full border cursor-pointer ${
+                    showBreadboard
+                      ? "bg-teal-500/20 border-teal-400/50 text-teal-300"
+                      : "bg-[#141821] border-[#262c3a] text-slate-400"
+                  }`}
+                >
+                  {showBreadboard ? "Breadboard: ON" : "Breadboard: OFF"}
+                </button>
+                <button
                   onClick={() => setWireMode((w) => !w)}
                   title="Wire Tool (W)"
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${
@@ -1902,6 +1914,7 @@ export function FluxBenchApp() {
                   }
                   breadboardCols={breadboardCols}
                   onChangeBreadboardCols={setBreadboardCols}
+                  showBreadboard={showBreadboard}
                 />
               </div>
 

@@ -110,7 +110,8 @@ const DIFFICULTY_RANK: Record<string, number> = {
 
 /** Clear concept-taught labels so learners immediately know what each lesson covers. */
 const COURSE_CONCEPTS: Record<string, string[]> = {
-  "coin-flashlight-quest": ["Series Loop", "Switch Control", "Current Limiting"],
+  "breadboard-basics-quest": ["Breadboard", "Power Rails", "5-Hole Strips"],
+  "coin-flashlight-quest": ["Series Loop", "Switch Control", "No Breadboard"],
   "solar-sunbeam-lamp": ["Solar Power", "DC Loop", "Current Limiting"],
   "solar-supercap-bank": ["Energy Storage", "Blocking Diode", "RC Charging"],
   "traffic-light-quest": ["Digital Output", "Sequential Timing", "Multi-LED"],
@@ -184,6 +185,7 @@ export function KidsAcademyView({
   const [trayTab, setTrayTab] = useState<"course" | "all">("course");
   const [traySearch, setTraySearch] = useState("");
   const [showGhosts, setShowGhosts] = useState(true);
+  const [showBreadboard, setShowBreadboard] = useState(false);
   const [pianoPlayed, setPianoPlayed] = useState(false);
   const [thresholdVal, setThresholdVal] = useState<number>(
     activeProject.blocks.thresholdValue ?? 300
@@ -192,6 +194,12 @@ export function KidsAcademyView({
   const startQuest = (presetId: string) => {
     setPianoPlayed(false);
     setTrayTab("course");
+    // Only show the breadboard by default for labs that explicitly use breadboard rails/holes
+    const preset = CIRCUIT_PRESETS.find((p) => p.id === presetId);
+    const usesBb =
+      presetId === "breadboard-basics-quest" ||
+      (preset?.wires.some((w) => w.fromComp === "__breadboard__" || w.toComp === "__breadboard__") ?? false);
+    setShowBreadboard(usesBb);
     onStartBlankQuest(presetId);
     setSubView("quest");
   };
@@ -355,6 +363,12 @@ export function KidsAcademyView({
                 className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow cursor-pointer"
               >
                 Start #1: Flashlight Loop
+              </button>
+              <button
+                onClick={() => startQuest("breadboard-basics-quest")}
+                className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold text-sm cursor-pointer"
+              >
+                Optional: Breadboard Basics
               </button>
               <button
                 onClick={() => startQuest("solar-sunbeam-lamp")}
@@ -881,6 +895,18 @@ export function KidsAcademyView({
                 </button>
 
                 <button
+                  onClick={() => setShowBreadboard((v) => !v)}
+                  className={`px-2.5 py-1 rounded-full border font-semibold cursor-pointer ${
+                    showBreadboard
+                      ? "bg-cyan-100 text-cyan-800 border-cyan-300"
+                      : "bg-slate-100 text-slate-600 border-slate-300"
+                  }`}
+                  title="Show or hide the breadboard (direct pin-to-pin wiring works either way!)"
+                >
+                  {showBreadboard ? "Breadboard: ON" : "Breadboard: OFF"}
+                </button>
+
+                <button
                   onClick={() => setShowGhosts((g) => !g)}
                   className={`px-2.5 py-1 rounded-full border font-semibold cursor-pointer ${
                     showGhosts
@@ -1138,6 +1164,7 @@ export function KidsAcademyView({
               guideGhosts={guideGhosts}
               breadboardCols={breadboardCols}
               onChangeBreadboardCols={onChangeBreadboardCols}
+              showBreadboard={showBreadboard}
             />
 
             {/* Interactive 4-Key Musical Banana Piano Deck */}

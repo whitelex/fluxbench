@@ -7,10 +7,17 @@ import {
   sendVerificationEmail,
 } from "@/lib/server/mail";
 import { getUsersCollection } from "@/lib/server/mongodb";
+import { allowAttempt } from "@/lib/server/rateLimit";
 
 export async function POST(req: NextRequest) {
   const startedAt = performance.now();
   try {
+    if (!(await allowAttempt(req, "register", 10, 600))) {
+      return NextResponse.json(
+        { error: "Too many sign-up attempts. Please try again in a few minutes." },
+        { status: 429 }
+      );
+    }
     const body = await req.json();
     const name = String(body?.name ?? "").trim();
     const email = String(body?.email ?? "").trim().toLowerCase();

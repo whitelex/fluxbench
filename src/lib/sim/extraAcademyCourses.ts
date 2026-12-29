@@ -48,6 +48,40 @@ function hasLitKind(ctx: AcademyCheckContext, kind: ComponentKind, minLit = 0.15
 }
 
 export const EXTRA_ACADEMY_PRESETS: CircuitProject[] = [
+  // 0. Optional Dedicated Lesson: How to Use a Breadboard
+  {
+    id: "breadboard-basics-quest",
+    name: "How to Use a Breadboard",
+    subtitle: "Learn power rails (+ / −), 5-hole vertical strips (a–e / f–j), and the center trench hands-on!",
+    category: "kids",
+    difficulty: "Starter",
+    durationMin: 8,
+    tags: ["Breadboard", "Power Rails", "Starter"],
+    components: [
+      { id: "bat1", kind: "battery_9v", label: "9V Battery", x: 68, y: 210, schX: 75, schY: 185, value: 9.0, unit: "V", pins: ["+", "-"], params: { capacityMah: 550, internalEsr: 1.5 } },
+      { id: "r1", kind: "resistor", label: "R1 (330Ω)", x: 259, y: 148, schX: 240, schY: 160, value: 330, unit: "Ω", pins: ["A", "B"] },
+      { id: "led1", kind: "led", label: "Green LED", x: 379, y: 148, schX: 390, schY: 160, value: 2.0, unit: "V", pins: ["+", "-"], params: { ledColor: "emerald", forwardV: 2.0 } },
+    ],
+    wires: [
+      { id: "bb_p", fromComp: "bat1", fromPin: "+", toComp: "__breadboard__", toPin: "RAIL_TOP_POS@0", color: "#ef4444" },
+      { id: "bb_n", fromComp: "bat1", fromPin: "-", toComp: "__breadboard__", toPin: "RAIL_BOT_NEG@0", color: "#3b82f6" },
+      { id: "bb_1", fromComp: "__breadboard__", fromPin: "RAIL_TOP_POS@4", toComp: "r1", toPin: "A", color: "#ef4444" },
+      { id: "bb_2", fromComp: "r1", fromPin: "B", toComp: "led1", toPin: "+", color: "#f59e0b" },
+      { id: "bb_3", fromComp: "led1", fromPin: "-", toComp: "__breadboard__", toPin: "RAIL_BOT_NEG@13", color: "#3b82f6" },
+    ],
+    firmwareCpp: `// Breadboard Basics (No Code Needed!)\n// Red (+) & Blue (-) rails run SIDEWAYS.\n// Lettered columns (a-e, f-j) connect UP & DOWN in groups of 5.`,
+    firmwarePython: `# Breadboard Basics\n# Remember: you can toggle the Breadboard ON/OFF in any lab!`,
+    blocks: {
+      trigger: "when 9V powers the sideways rails",
+      condition: "R1 & LED bridge from (+) to (−)",
+      actions: [
+        { color: "bg-red-500", icon: "↔️", text: "share (+) and (−) along the rails" },
+        { color: "bg-emerald-500", icon: "💡", text: "light the Green LED safely (~20 mA)" },
+      ],
+    },
+    kidExplainer: "A breadboard is just hidden metal clips inside plastic! Long red (+) and blue (−) rails run sideways, while the middle holes connect up-and-down in groups of 5 separated by the center trench.",
+  },
+
   // 1. Solar Sunbeam Garden Light
   {
     id: "solar-sunbeam-lamp",
@@ -604,6 +638,7 @@ export const EXTRA_ACADEMY_PRESETS: CircuitProject[] = [
 ];
 
 export const EXTRA_ACADEMY_GALLERY_CARDS = [
+  { id: "breadboard-basics-quest", title: "How to Use a Breadboard", difficulty: "Starter", time: "8 min", hardware: "9V Battery + Breadboard Rails + LED", emoji: "🧰", accent: "from-cyan-500/20 to-emerald-500/20 border-cyan-400/40", presetId: "breadboard-basics-quest" },
   { id: "solar-sunbeam-lamp", title: "Solar Sunbeam Garden Light", difficulty: "Starter", time: "10 min", hardware: "Solar Panel 5V + Resistor + LED", emoji: "☀️", accent: "from-yellow-400/25 to-amber-500/20 border-amber-400/40", presetId: "solar-sunbeam-lamp" },
   { id: "solar-supercap-bank", title: "Solar Supercapacitor Bank", difficulty: "Beginner", time: "15 min", hardware: "Solar Panel + Diode + 1F Supercap", emoji: "🔋", accent: "from-emerald-400/25 to-yellow-400/20 border-emerald-400/40", presetId: "solar-supercap-bank" },
   { id: "coin-flashlight-quest", title: "Pocket Coin-Cell Flashlight", difficulty: "Starter", time: "8 min", hardware: "CR2032 3V + Switch + Amber LED", emoji: "🔦", accent: "from-amber-400/25 to-orange-400/20 border-amber-400/40", presetId: "coin-flashlight-quest" },
@@ -622,6 +657,40 @@ export const EXTRA_ACADEMY_GALLERY_CARDS = [
 ];
 
 export const EXTRA_ACADEMY_CURRICULUM: Record<string, AcademyBuildStep[]> = {
+  "breadboard-basics-quest": [
+    {
+      id: "bb-1",
+      title: "1. Power the Sideways Rails (+ and −)",
+      why: "The long RED (+) and BLUE (−) strips run horizontally across the entire board so every part can share power and ground easily.",
+      howTo: "Place the 9V Battery, then wire (+) to the top RED rail and (−) to the bottom BLUE rail.",
+      neededKinds: ["battery_9v"],
+      blueprintCompIds: ["bat1"],
+      blueprintWireIds: ["bb_p", "bb_n"],
+      check: (ctx) => hasSourceWired(ctx, "battery_9v"),
+    },
+    {
+      id: "bb-2",
+      title: "2. Plug Resistor & LED Into Separate Columns",
+      why: "Inner holes a–e connect UP & DOWN in groups of 5. Placing both legs of a part in the same column would short them together!",
+      howTo: "Place R1 (330Ω) and the Green LED onto the board across separate columns.",
+      neededKinds: ["resistor", "led"],
+      blueprintCompIds: ["r1", "led1"],
+      blueprintWireIds: [],
+      check: (ctx) => countKind(ctx, "resistor") >= 1 && countKind(ctx, "led") >= 1,
+    },
+    {
+      id: "bb-3",
+      title: "3. Connect From Rail → Resistor → LED → Return Rail",
+      why: "Completing the path back to the BLUE (−) rail closes the circuit so ~20 mA flows safely through the LED.",
+      howTo: "Wire Red (+) rail → R1 pin A, R1 pin B → LED (+), and LED (−) → Blue (−) rail!",
+      neededKinds: [],
+      blueprintCompIds: [],
+      blueprintWireIds: ["bb_1", "bb_2", "bb_3"],
+      check: (ctx) =>
+        hasSourceWired(ctx, "battery_9v") && ctx.isSimulating && hasLitKind(ctx, "led", 0.15),
+    },
+  ],
+
   "solar-sunbeam-lamp": [
     {
       id: "ss-1",
