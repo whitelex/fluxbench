@@ -738,8 +738,8 @@ export function KidsAcademyView({
                             .map((wId) => activeProject.wires.find((w) => w.id === wId))
                             .filter((w): w is CircuitWire => Boolean(w));
                           return (
-                            <div className="rounded-lg bg-slate-900 border border-slate-700 p-2 space-y-1 text-[10.5px] font-mono text-slate-200">
-                              <div className="text-[9.5px] font-sans font-bold uppercase tracking-wider text-cyan-300 px-0.5">
+                            <div className="rounded-lg bg-slate-50 border border-slate-300 p-2 space-y-1 text-[10.5px] font-mono text-slate-900">
+                              <div className="text-[9.5px] font-sans font-bold uppercase tracking-wider text-teal-800 px-0.5">
                                 Exact Wiring ({stepWires.length} {stepWires.length === 1 ? "wire" : "wires"})
                               </div>
                               {stepWires.map((bw) => {
@@ -751,18 +751,20 @@ export function KidsAcademyView({
                                 return (
                                   <div
                                     key={bw.id}
-                                    className={`flex items-center gap-1.5 rounded px-1.5 py-0.5 ${
-                                      connected ? "bg-emerald-950/60 text-emerald-300 line-through opacity-80" : "bg-slate-800/70"
+                                    className={`flex items-center gap-1.5 rounded px-1.5 py-0.5 border ${
+                                      connected
+                                        ? "bg-emerald-50 border-emerald-300 text-emerald-900 line-through opacity-80"
+                                        : "bg-white border-slate-200 text-slate-900"
                                     }`}
                                   >
                                     <span
-                                      className="w-2 h-2 rounded-full shrink-0"
+                                      className="w-2.5 h-2.5 rounded-full shrink-0 border border-black/15"
                                       style={{ backgroundColor: bw.color }}
                                     />
-                                    <span className="truncate">
+                                    <span className="truncate font-semibold">
                                       {formatEnd(bw.fromComp, bw.fromPin)} → {formatEnd(bw.toComp, bw.toPin)}
                                     </span>
-                                    {connected && <span className="ml-auto font-bold text-emerald-400">✓</span>}
+                                    {connected && <span className="ml-auto font-bold text-emerald-700">✓</span>}
                                   </div>
                                 );
                               })}
