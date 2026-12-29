@@ -579,7 +579,29 @@ export function KidsAcademyView({
   );
 
   // Course-specific blueprint parts (exact parts needed for this course, highlighted when needed next)
-  const courseBlueprintParts = activeProject.components;
+  const usesBreadboard =
+    activeProject.id === "breadboard-basics-quest" ||
+    activeProject.wires.some(
+      (w) => w.fromComp === "__breadboard__" || w.toComp === "__breadboard__"
+    );
+  const courseBlueprintParts = usesBreadboard &&
+    !activeProject.components.some((c) => c.kind === "breadboard")
+    ? [
+        {
+          id: "breadboard_1",
+          kind: "breadboard" as ComponentKind,
+          label: "Breadboard",
+          x: 340,
+          y: 196,
+          schX: 340,
+          schY: 196,
+          value: 22,
+          unit: "cols",
+          pins: ["RAIL_TOP_POS@0"],
+        },
+        ...activeProject.components,
+      ]
+    : activeProject.components;
   const filteredAllParts = allPaletteOptions.filter(
     (p) =>
       p.label.toLowerCase().includes(traySearch.toLowerCase()) ||

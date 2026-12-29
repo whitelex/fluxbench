@@ -464,7 +464,27 @@ export function FluxBenchApp() {
     const next = CIRCUIT_PRESETS.find((p) => p.id === newId);
     if (!next) return;
     setPresetId(newId);
-    setComponents([]);
+    const usesBreadboard =
+      newId === "breadboard-basics-quest" ||
+      next.wires.some((w) => w.fromComp === "__breadboard__" || w.toComp === "__breadboard__");
+    setComponents(
+      usesBreadboard
+        ? [
+            {
+              id: "breadboard_1",
+              kind: "breadboard",
+              label: "Breadboard",
+              x: 340,
+              y: 196,
+              schX: 340,
+              schY: 196,
+              value: 22,
+              unit: "cols",
+              pins: ["RAIL_TOP_POS@0"],
+            },
+          ]
+        : []
+    );
     setWires([]);
     setDrawings(next.drawings ? next.drawings.map((d) => ({ ...d, points: d.points.map((p) => ({ ...p })) })) : []);
     setLabels(next.labels ? next.labels.map((l) => ({ ...l })) : []);
@@ -491,6 +511,15 @@ export function FluxBenchApp() {
 
   const handleAddBlueprintComponent = useCallback(
     (bp: CircuitComponent) => {
+      if (bp.kind === "breadboard") {
+        const existingBb = components.find((c) => c.kind === "breadboard");
+        if (existingBb) {
+          setSelectedId(existingBb.id);
+          setSelectedWireId(null);
+          flashToast("Breadboard is already on the canvas — click its border to select or remove.");
+          return;
+        }
+      }
       pushHistory();
       const exists = components.some((c) => c.id === bp.id);
       const id = exists ? `${bp.id}_${Date.now().toString().slice(-3)}` : bp.id;
