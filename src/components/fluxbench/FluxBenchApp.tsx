@@ -6,17 +6,21 @@ import {
   BookOpen,
   Bot,
   Box,
+  ChevronDown,
   Cloud,
   Cpu,
   Download,
   Eraser,
   Flame,
+  FolderOpen,
   Gauge,
   GraduationCap,
   HelpCircle,
   Home,
   LogIn,
   LogOut,
+  Maximize2,
+  Minimize2,
   Moon,
   Pause,
   Play,
@@ -24,6 +28,7 @@ import {
   Redo2,
   RotateCcw,
   RotateCw,
+  Save,
   ShieldCheck,
   SkipForward,
   Sparkles,
@@ -168,7 +173,12 @@ interface HistorySnapshot {
 export function FluxBenchApp() {
   const [showHome, setShowHome] = useState(true);
   const [mode, setMode] = useState<AppMode>("breadboard");
-  const [presetId, setPresetId] = useState<string>(CIRCUIT_PRESETS[0].id);
+  const [uiMode, setUiMode] = useState<"simple" | "pro">("simple");
+  const [fileMenuOpen, setFileMenuOpen] = useState(false);
+  const [examplesMenuOpen, setExamplesMenuOpen] = useState(false);
+  const [paletteExpanded, setPaletteExpanded] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [presetId, setPresetId] = useState<string>("coin-flashlight-quest");
 
   const activeProject = useMemo(
     () => CIRCUIT_PRESETS.find((p) => p.id === presetId) ?? CIRCUIT_PRESETS[0],
@@ -270,6 +280,10 @@ export function FluxBenchApp() {
         applyTheme(stored);
       } else {
         document.documentElement.dataset.theme = "dark";
+      }
+      const storedUi = window.localStorage.getItem("fluxbench_ui_mode");
+      if (storedUi === "pro" || storedUi === "simple") {
+        setUiMode(storedUi);
       }
     } catch {
       document.documentElement.dataset.theme = "dark";
@@ -945,8 +959,8 @@ export function FluxBenchApp() {
 
   const handleExportProjectJson = () => {
     const payload = {
-      app: "FluxBench v1.3",
-      name: activeProject.name,
+      app: "FluxBench v2.0",
+      name: activeSimName || activeProject.name,
       components,
       wires,
       firmwareCpp,
@@ -960,6 +974,47 @@ export function FluxBenchApp() {
     a.click();
     URL.revokeObjectURL(url);
     flashToast("Exported circuit JSON");
+  };
+
+  const handleImportProjectJson = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (!Array.isArray(parsed?.components) || !Array.isArray(parsed?.wires)) {
+        flashToast("Invalid FluxBench JSON file");
+        return;
+      }
+      pushHistory();
+      setComponents(parsed.components);
+      setWires(parsed.wires);
+      if (typeof parsed.firmwareCpp === "string") setFirmwareCpp(parsed.firmwareCpp);
+      if (typeof parsed.firmwarePython === "string") setFirmwarePython(parsed.firmwarePython);
+      if (typeof parsed.name === "string" && parsed.name.trim()) setActiveSimName(parsed.name.trim());
+      setShowHome(false);
+      setMode("breadboard");
+      setSelectedId(null);
+      setSelectedWireId(null);
+      flashToast(`Opened ${file.name}`);
+    } catch {
+      flashToast("Could not read JSON file");
+    }
+  };
+
+  const toggleUiMode = (next: "simple" | "pro") => {
+    setUiMode(next);
+    try {
+      window.localStorage.setItem("fluxbench_ui_mode", next);
+    } catch {
+      // ignore storage errors
+    }
+    if (next === "simple" && (mode === "analysis" || mode === "pcb3d")) {
+      setMode("breadboard");
+    }
+    if (next === "simple" && bottomDockTab === "scope") {
+      setBottomDockTab("components");
+    }
   };
 
   const handlePlaceDropZone = (compId: string) => {
@@ -1120,8 +1175,15 @@ export function FluxBenchApp() {
             : "bg-[#131720]/95 border-[#262c3a]"
         }`}
       >
-        {/* Left: Brand & Active Project */}
-        <div className="flex items-center gap-3 min-w-0">
+        {/* Left: Brand & Grouped File / Examples Menus */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleImportProjectJson}
+            className="hidden"
+          />
           <button
             type="button"
             onClick={() => setShowHome(true)}
@@ -1130,32 +1192,158 @@ export function FluxBenchApp() {
           >
             <img src="/logo.png" alt="FluxBench" className="w-full h-full object-cover" />
           </button>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="font-bold tracking-tight text-sm sm:text-base">FluxBench</span>
-              <span
-                className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+          <div className="min-w-0 flex items-center gap-2">
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="font-bold tracking-tight text-sm sm:text-base">FluxBench</span>
+                <span
+                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                    isKidsSurface
+                      ? "bg-teal-100 text-teal-800"
+                      : "bg-cyan-500/15 text-cyan-300"
+                  }`}
+                >
+                  v2.0
+                </span>
+              </div>
+              <div className={`text-[11px] truncate max-w-[155px] ${isKidsSurface ? "text-slate-500" : "text-slate-400"}`}>
+                {activeSimName || activeProject.name}
+              </div>
+            </div>
+
+            {/* Arduino IDE-style File Menu */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setFileMenuOpen((v) => !v);
+                  setExamplesMenuOpen(false);
+                }}
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer ${
                   isKidsSurface
-                    ? "bg-teal-100 text-teal-800"
-                    : "bg-cyan-500/15 text-cyan-300"
+                    ? "bg-white border-slate-200 text-slate-700 hover:bg-slate-100"
+                    : "bg-[#171c28] border-[#262c3a] text-slate-200 hover:border-cyan-500/40"
                 }`}
               >
-                v2.0
-              </span>
+                <FolderOpen className="w-3.5 h-3.5 text-cyan-400" />
+                <span>File</span>
+                <ChevronDown className="w-3 h-3 opacity-70" />
+              </button>
+              {fileMenuOpen && (
+                <div
+                  className="absolute left-0 top-full mt-1.5 w-52 rounded-xl bg-[#131823] border border-[#2a3346] shadow-2xl p-1.5 z-50 text-xs text-slate-200 space-y-0.5"
+                  onMouseLeave={() => setFileMenuOpen(false)}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleClearBoard();
+                      setShowHome(false);
+                      setMode("breadboard");
+                      setFileMenuOpen(false);
+                    }}
+                    className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5 text-emerald-400" /> New / Blank Board
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFileMenuOpen(false);
+                      fileInputRef.current?.click();
+                    }}
+                    className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                  >
+                    <FolderOpen className="w-3.5 h-3.5 text-cyan-400" /> Open Local JSON…
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleExportProjectJson();
+                      setFileMenuOpen(false);
+                    }}
+                    className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5 text-amber-400" /> Save / Export JSON
+                  </button>
+                  <div className="border-t border-[#262c3a] my-1" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSavedModalOpen(true);
+                      setFileMenuOpen(false);
+                    }}
+                    className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
+                  >
+                    <Cloud className="w-3.5 h-3.5 text-violet-400" /> Cloud Saves (Optional)
+                  </button>
+                </div>
+              )}
             </div>
-            <select
-              value={presetId}
-              onChange={(e) => selectPreset(e.target.value)}
-              className={`text-xs truncate max-w-[190px] sm:max-w-[230px] bg-transparent focus:outline-none cursor-pointer ${
-                isKidsSurface ? "text-slate-600" : "text-slate-400"
-              }`}
-            >
-              {CIRCUIT_PRESETS.map((p) => (
-                <option key={p.id} value={p.id} className="bg-[#161a23] text-slate-100">
-                  {p.name}
-                </option>
-              ))}
-            </select>
+
+            {/* Grouped Examples Menu */}
+            <div className="relative hidden sm:block">
+              <button
+                type="button"
+                onClick={() => {
+                  setExamplesMenuOpen((v) => !v);
+                  setFileMenuOpen(false);
+                }}
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer ${
+                  isKidsSurface
+                    ? "bg-white border-slate-200 text-slate-700 hover:bg-slate-100"
+                    : "bg-[#171c28] border-[#262c3a] text-slate-200 hover:border-cyan-500/40"
+                }`}
+              >
+                <Save className="w-3.5 h-3.5 text-teal-400 hidden" />
+                <span>Examples</span>
+                <ChevronDown className="w-3 h-3 opacity-70" />
+              </button>
+              {examplesMenuOpen && (
+                <div
+                  className="absolute left-0 top-full mt-1.5 w-72 max-h-[420px] overflow-y-auto rounded-xl bg-[#131823] border border-[#2a3346] shadow-2xl p-2 z-50 text-xs text-slate-200 space-y-2.5"
+                  onMouseLeave={() => setExamplesMenuOpen(false)}
+                >
+                  {(
+                    [
+                      ["1. Starter Basics", CIRCUIT_PRESETS.filter((p) => p.difficulty === "Starter")],
+                      ["2. Sensors & Interactive", CIRCUIT_PRESETS.filter((p) => p.difficulty === "Beginner")],
+                      ["3. Intermediate & Pro", CIRCUIT_PRESETS.filter((p) => p.difficulty === "Intermediate" || p.difficulty === "Pro")],
+                    ] as const
+                  ).map(([groupTitle, list]) =>
+                    list.length > 0 ? (
+                      <div key={groupTitle} className="space-y-0.5">
+                        <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-cyan-400">
+                          {groupTitle} ({list.length})
+                        </div>
+                        {list.map((p) => (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => {
+                              selectPreset(p.id);
+                              setShowHome(false);
+                              setMode("breadboard");
+                              setExamplesMenuOpen(false);
+                            }}
+                            className={`w-full text-left px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2 cursor-pointer ${
+                              p.id === presetId
+                                ? "bg-cyan-500/20 text-cyan-200 font-semibold"
+                                : "hover:bg-slate-800 text-slate-200"
+                            }`}
+                          >
+                            <span className="truncate">{p.name}</span>
+                            <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                              {p.components.length}p
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    ) : null
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -1184,14 +1372,16 @@ export function FluxBenchApp() {
             </button>
             {(
               [
-                ["breadboard", "Breadboard", Cpu],
-                ["schematic", "Schematic & Code", Activity],
-                ["analysis", "Analysis Lab", Flame],
-                ["pcb3d", "3D PCB", Box],
-                ["mcp", "AI / MCP", Bot],
-                ["academy", "Kids Academy", GraduationCap],
+                ["breadboard", "Breadboard", Cpu, false],
+                ["schematic", "Schematic & Code", Activity, false],
+                ["academy", "Learning Academy", GraduationCap, false],
+                ["mcp", "AI / MCP", Bot, false],
+                ["analysis", "Analysis Lab", Flame, true],
+                ["pcb3d", "3D PCB", Box, true],
               ] as const
-            ).map(([id, label, Icon]) => {
+            )
+              .filter(([, , , isProOnly]) => uiMode === "pro" || !isProOnly)
+              .map(([id, label, Icon]) => {
               const active = !showHome && mode === id;
               return (
                 <button
@@ -1224,18 +1414,57 @@ export function FluxBenchApp() {
             })}
           </nav>
 
-          <button
-            onClick={() => openGuide("breadboard", null)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+          {/* Simple / Pro Workspace Toggle */}
+          <div
+            className={`inline-flex rounded-xl p-0.5 text-[11px] font-semibold border ${
               isKidsSurface
-                ? "bg-violet-100 hover:bg-violet-200 border-violet-300 text-violet-800"
-                : "bg-violet-500/20 hover:bg-violet-500/30 border-violet-400/50 text-violet-200"
+                ? "bg-slate-100 border-slate-200"
+                : "bg-[#0d1017] border-[#262c3a]"
             }`}
-            title="Launch Animated Interactive Guide with ElevenLabs Voiceover"
+            title="Switch between calm Simple mode and full Pro Lab tools"
           >
-            <BookOpen className={`w-3.5 h-3.5 ${isKidsSurface ? "text-violet-700" : "text-violet-300"}`} />
-            <span>Guide (Voice)</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => toggleUiMode("simple")}
+              className={`px-2 py-1 rounded-lg transition cursor-pointer ${
+                uiMode === "simple"
+                  ? "bg-emerald-500 text-slate-950 font-bold"
+                  : isKidsSurface
+                  ? "text-slate-600"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              Simple
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleUiMode("pro")}
+              className={`px-2 py-1 rounded-lg transition cursor-pointer ${
+                uiMode === "pro"
+                  ? "bg-amber-500 text-slate-950 font-bold"
+                  : isKidsSurface
+                  ? "text-slate-600"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              Pro
+            </button>
+          </div>
+
+          {uiMode === "pro" && (
+            <button
+              onClick={() => openGuide("breadboard", null)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                isKidsSurface
+                  ? "bg-violet-100 hover:bg-violet-200 border-violet-300 text-violet-800"
+                  : "bg-violet-500/20 hover:bg-violet-500/30 border-violet-400/50 text-violet-200"
+              }`}
+              title="Launch Animated Interactive Guide with ElevenLabs Voiceover"
+            >
+              <BookOpen className={`w-3.5 h-3.5 ${isKidsSurface ? "text-violet-700" : "text-violet-300"}`} />
+              <span>Guide</span>
+            </button>
+          )}
         </div>
 
         {/* Right: Simulation Transport + Audio + Clear/Undo/Export */}
@@ -1476,16 +1705,18 @@ export function FluxBenchApp() {
                 >
                   <Zap className="w-3 h-3" /> Current Flow
                 </button>
-                <button
-                  onClick={() => setShowThermal((v) => !v)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${
-                    showThermal
-                      ? "bg-amber-500/20 border-amber-400/50 text-amber-300"
-                      : "bg-[#141821] border-[#262c3a] text-slate-400"
-                  }`}
-                >
-                  <Flame className="w-3 h-3" /> Thermal
-                </button>
+                {uiMode === "pro" && (
+                  <button
+                    onClick={() => setShowThermal((v) => !v)}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${
+                      showThermal
+                        ? "bg-amber-500/20 border-amber-400/50 text-amber-300"
+                        : "bg-[#141821] border-[#262c3a] text-slate-400"
+                    }`}
+                  >
+                    <Flame className="w-3 h-3" /> Thermal
+                  </button>
+                )}
                 <button
                   onClick={() => setShowVoltages((v) => !v)}
                   className={`px-2.5 py-1 rounded-full border cursor-pointer ${
@@ -1496,16 +1727,18 @@ export function FluxBenchApp() {
                 >
                   Voltages
                 </button>
-                <button
-                  onClick={() => setShowProbes((v) => !v)}
-                  className={`px-2.5 py-1 rounded-full border cursor-pointer ${
-                    showProbes
-                      ? "bg-sky-500/20 border-sky-400/50 text-sky-300"
-                      : "bg-[#141821] border-[#262c3a] text-slate-400"
-                  }`}
-                >
-                  Probes
-                </button>
+                {uiMode === "pro" && (
+                  <button
+                    onClick={() => setShowProbes((v) => !v)}
+                    className={`px-2.5 py-1 rounded-full border cursor-pointer ${
+                      showProbes
+                        ? "bg-sky-500/20 border-sky-400/50 text-sky-300"
+                        : "bg-[#141821] border-[#262c3a] text-slate-400"
+                    }`}
+                  >
+                    Probes
+                  </button>
+                )}
                 <button
                   onClick={() => setWireMode((w) => !w)}
                   title="Wire Tool (W)"
@@ -1518,55 +1751,59 @@ export function FluxBenchApp() {
                   <Waypoints className="w-3 h-3" />
                   {wireMode ? "Wiring Active (W)" : "Wire Tool (W)"}
                 </button>
-                <button
-                  onClick={() => setOrthogonalWires((o) => !o)}
-                  title="Toggle 90° Orthogonal Wire Routing"
-                  className={`px-2.5 py-1 rounded-full border cursor-pointer ${
-                    orthogonalWires
-                      ? "bg-cyan-500/20 border-cyan-400/50 text-cyan-300 font-semibold"
-                      : "bg-[#141821] border-[#262c3a] text-slate-400"
-                  }`}
-                >
-                  90° Wires
-                </button>
-                <button
-                  onClick={() => setShowMultimeter((m) => !m)}
-                  title="Toggle Virtual Handheld Digital Multimeter (V / mA / Ω / Continuity)"
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${
-                    showMultimeter
-                      ? "bg-amber-500 text-slate-950 border-amber-400 font-semibold"
-                      : "bg-[#141821] border-[#262c3a] text-slate-300 hover:border-amber-500/40"
-                  }`}
-                >
-                  <Gauge className="w-3 h-3" />
-                  Multimeter
-                </button>
-                <button
-                  onClick={() => setShowBuildAlong((b) => !b)}
-                  title="Interactive Narrated Build-Along Coach"
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${
-                    showBuildAlong
-                      ? "bg-violet-500 text-white border-violet-400 font-semibold"
-                      : "bg-[#141821] border-[#262c3a] text-violet-300 hover:border-violet-400/50"
-                  }`}
-                >
-                  <Sparkles className="w-3 h-3" />
-                  Build-Along
-                </button>
-                <button
-                  onClick={() =>
-                    setEnv((e) => ({ ...e, realisticFailures: !e.realisticFailures }))
-                  }
-                  title="Toggle Realistic Magic Smoke / Blown Fuses vs Kid-Safe Mode"
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${
-                    env.realisticFailures
-                      ? "bg-rose-500/15 border-rose-500/40 text-rose-300"
-                      : "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
-                  }`}
-                >
-                  <ShieldCheck className="w-3 h-3" />
-                  {env.realisticFailures ? "Realistic Smoke" : "Kid-Safe"}
-                </button>
+                {uiMode === "pro" && (
+                  <>
+                    <button
+                      onClick={() => setOrthogonalWires((o) => !o)}
+                      title="Toggle 90° Orthogonal Wire Routing"
+                      className={`px-2.5 py-1 rounded-full border cursor-pointer ${
+                        orthogonalWires
+                          ? "bg-cyan-500/20 border-cyan-400/50 text-cyan-300 font-semibold"
+                          : "bg-[#141821] border-[#262c3a] text-slate-400"
+                      }`}
+                    >
+                      90° Wires
+                    </button>
+                    <button
+                      onClick={() => setShowMultimeter((m) => !m)}
+                      title="Toggle Virtual Handheld Digital Multimeter (V / mA / Ω / Continuity)"
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${
+                        showMultimeter
+                          ? "bg-amber-500 text-slate-950 border-amber-400 font-semibold"
+                          : "bg-[#141821] border-[#262c3a] text-slate-300 hover:border-amber-500/40"
+                      }`}
+                    >
+                      <Gauge className="w-3 h-3" />
+                      Multimeter
+                    </button>
+                    <button
+                      onClick={() => setShowBuildAlong((b) => !b)}
+                      title="Interactive Narrated Build-Along Coach"
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${
+                        showBuildAlong
+                          ? "bg-violet-500 text-white border-violet-400 font-semibold"
+                          : "bg-[#141821] border-[#262c3a] text-violet-300 hover:border-violet-400/50"
+                      }`}
+                    >
+                      <Sparkles className="w-3 h-3" />
+                      Build-Along
+                    </button>
+                    <button
+                      onClick={() =>
+                        setEnv((e) => ({ ...e, realisticFailures: !e.realisticFailures }))
+                      }
+                      title="Toggle Realistic Magic Smoke / Blown Fuses vs Kid-Safe Mode"
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${
+                        env.realisticFailures
+                          ? "bg-rose-500/15 border-rose-500/40 text-rose-300"
+                          : "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                      }`}
+                    >
+                      <ShieldCheck className="w-3 h-3" />
+                      {env.realisticFailures ? "Realistic Smoke" : "Kid-Safe"}
+                    </button>
+                  </>
+                )}
 
                 {/* Wire Color Swatches */}
                 <div className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#141821] border border-[#262c3a]">
@@ -2300,16 +2537,18 @@ export function FluxBenchApp() {
                   >
                     Component Library ({PALETTE_ITEMS.length})
                   </button>
-                  <button
-                    onClick={() => setBottomDockTab("scope")}
-                    className={`px-3 py-1 rounded-lg font-semibold transition cursor-pointer ${
-                      bottomDockTab === "scope"
-                        ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
-                        : "text-slate-400 hover:text-slate-200"
-                    }`}
-                  >
-                    Oscilloscope &amp; Logic Analyzer
-                  </button>
+                  {uiMode === "pro" && (
+                    <button
+                      onClick={() => setBottomDockTab("scope")}
+                      className={`px-3 py-1 rounded-lg font-semibold transition cursor-pointer ${
+                        bottomDockTab === "scope"
+                          ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
+                          : "text-slate-400 hover:text-slate-200"
+                      }`}
+                    >
+                      Oscilloscope &amp; Logic Analyzer
+                    </button>
+                  )}
                 </div>
 
                 {bottomDockTab === "components" && (
@@ -2336,14 +2575,27 @@ export function FluxBenchApp() {
                       value={paletteSearch}
                       onChange={(e) => setPaletteSearch(e.target.value)}
                       placeholder={`Search ${PALETTE_ITEMS.length} parts (555, relay, lcd, solar, pico...)`}
-                      className="w-full sm:w-64 rounded-xl bg-[#0d1017] border border-[#262c3a] px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                      className="w-full sm:w-56 rounded-xl bg-[#0d1017] border border-[#262c3a] px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setPaletteExpanded((v) => !v)}
+                      title={paletteExpanded ? "Compact Component Library" : "Expand Component Library Height"}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#0d1017] border border-[#262c3a] hover:border-cyan-500/40 text-xs text-slate-300 cursor-pointer"
+                    >
+                      {paletteExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                      <span>{paletteExpanded ? "Compact" : "Expand"}</span>
+                    </button>
                   </div>
                 )}
               </div>
 
               {bottomDockTab === "components" ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5 max-h-[260px] overflow-y-auto pr-1">
+                <div
+                  className={`grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5 overflow-y-auto pr-1 transition-all ${
+                    paletteExpanded ? "max-h-[600px]" : "max-h-[360px]"
+                  }`}
+                >
                   {filteredPalette.map((item) => (
                     <div
                       key={`${item.kind}-${item.label}`}

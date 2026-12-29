@@ -68,15 +68,20 @@ Every course starts at **0%** on a clean breadboard with full interactive simula
 
 ## Local Development & Self-Hosting
 
-### 1. Clone & Install
+### 1. Clone, Install & Run Locally (Zero Signup, Zero Mailgun/MongoDB Required!)
+The circuit simulator, **Simple / Pro** workspace toggle, **Learning Academy** (21 guided labs), grouped **Examples**, and local **File → Open / Save JSON** all work right out of the box with no database or email keys:
+
 ```bash
 git clone https://github.com/whitelex/fluxbench.git
 cd fluxbench
 npm install
+npm run dev
 ```
 
-### 2. Configure Environment Variables
-Copy `.env.example` to `.env.local` and fill in your MongoDB connection string and a random 64-character hex signing secret:
+Open [http://localhost:3000](http://localhost:3000).
+
+### 2. Optional: Cloud Saves, Accounts & Email Verification
+To enable optional MongoDB cloud saves, user accounts, email confirmation, and password recovery, copy `.env.example` to `.env.local`:
 
 ```bash
 cp .env.example .env.local
@@ -86,14 +91,12 @@ cp .env.example .env.local
 MONGODB_URI=mongodb://fluxbench_app:CHANGE_ME@localhost:27017/fluxbench?authSource=fluxbench
 MONGODB_DB=fluxbench
 AUTH_SECRET=CHANGE_ME_64_HEX_CHARS
+# Optional: when omitted in local dev, confirmation/reset links print to your server terminal
+MAILGUN_API_KEY=CHANGE_ME_MAILGUN_API_KEY
+MAILGUN_DOMAIN=mg.yourdomain.com
+MAILGUN_FROM=FluxBench Lab <hello@mg.yourdomain.com>
+APP_URL=https://www.fluxbench.org
 ```
-
-### 3. Run Locally
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
 
 ---
 

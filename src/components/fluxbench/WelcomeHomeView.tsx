@@ -97,10 +97,10 @@ export function WelcomeHomeView({
             isLight ? "text-slate-600" : "text-slate-300"
           }`}
         >
-          Welcome to <strong>FluxBench</strong> — an electronics playground for curious kids,
+          Welcome to <strong>FluxBench</strong> — an electronics playground for learners,
           makers, and engineers. Drop <strong>56+ real components</strong> onto an expandable
           breadboard, connect wires, watch electrons flow live, or follow{" "}
-          <strong>21 step-by-step Kids Academy quests</strong>.
+          <strong>21 step-by-step Learning Academy labs</strong>.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -120,7 +120,7 @@ export function WelcomeHomeView({
             className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-teal-600/25 transition cursor-pointer"
           >
             <GraduationCap className="w-4 h-4" />
-            <span>Kids Academy (21 Quests)</span>
+            <span>Learning Academy (21 Labs)</span>
           </button>
 
           <button

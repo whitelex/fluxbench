@@ -16,7 +16,7 @@ import {
 import { ACADEMY_CURRICULUM, type AcademyBuildStep } from "@/lib/sim/academyCurriculum";
 import { playStepSuccessChime, playTone } from "@/lib/sim/audio";
 import { COMPONENT_KNOWLEDGE } from "@/lib/sim/knowledge";
-import { KIDS_GALLERY_CARDS } from "@/lib/sim/presets";
+import { CIRCUIT_PRESETS, KIDS_GALLERY_CARDS } from "@/lib/sim/presets";
 import { isBatteryOrSource } from "@/lib/sim/solver";
 import type {
   CircuitComponent,
@@ -100,6 +100,45 @@ const WIRE_SWATCHES = [
   { name: "Green", hex: "#10b981" },
   { name: "Violet", hex: "#8b5cf6" },
 ];
+
+const DIFFICULTY_RANK: Record<string, number> = {
+  Starter: 0,
+  Beginner: 1,
+  Intermediate: 2,
+  Pro: 3,
+};
+
+/** Clear concept-taught labels so learners immediately know what each lesson covers. */
+const COURSE_CONCEPTS: Record<string, string[]> = {
+  "coin-flashlight-quest": ["Series Loop", "Switch Control", "Current Limiting"],
+  "solar-sunbeam-lamp": ["Solar Power", "DC Loop", "Current Limiting"],
+  "solar-supercap-bank": ["Energy Storage", "Blocking Diode", "RC Charging"],
+  "traffic-light-quest": ["Digital Output", "Sequential Timing", "Multi-LED"],
+  "car-horn-button-quest": ["Digital Input", "Overcurrent Fuse", "12V Power"],
+  "car-headlight-delay": ["Relay Switching", "Timed Delay", "12V Load"],
+  "car-usb-buck-charger": ["Voltage Regulation", "Buck Converter", "I2C Display"],
+  "laser-tripwire-quest": ["Analog Input", "Voltage Divider", "Light Sensing"],
+  "banana-piano-quest": ["Touch Input", "Tone / PWM", "Audio Output"],
+  "smart-plant-mcp": ["Moisture Sensing", "MOSFET Driver", "Automation"],
+  "buck-thermal-lab": ["Thermal Physics", "MOSFET Gate", "Motor Driver"],
+};
+
+function deriveConcepts(presetId: string, tags: string[]): string[] {
+  if (COURSE_CONCEPTS[presetId]) return COURSE_CONCEPTS[presetId];
+  const lower = `${presetId} ${tags.join(" ")}`.toLowerCase();
+  const out: string[] = [];
+  if (lower.includes("and") || lower.includes("or") || lower.includes("xor") || lower.includes("not") || lower.includes("logic")) out.push("Logic Gates");
+  if (lower.includes("pwm") || lower.includes("dimmer") || lower.includes("servo")) out.push("PWM Output");
+  if (lower.includes("pot") || lower.includes("ldr") || lower.includes("temp") || lower.includes("ultrasonic") || lower.includes("moisture") || lower.includes("pir")) out.push("Sensor Input");
+  if (lower.includes("555") || lower.includes("timer") || lower.includes("delay") || lower.includes("cap")) out.push("Timing / RC");
+  if (lower.includes("motor") || lower.includes("relay") || lower.includes("l293")) out.push("Motor / Relay");
+  if (lower.includes("led") || lower.includes("matrix") || lower.includes("rgb") || lower.includes("neopixel")) out.push("Digital Output");
+  if (lower.includes("buzzer") || lower.includes("horn") || lower.includes("sound") || lower.includes("mic")) out.push("Audio");
+  if (lower.includes("solar") || lower.includes("buck") || lower.includes("battery")) out.push("Power Systems");
+  if (lower.includes("lcd") || lower.includes("oled") || lower.includes("7-seg")) out.push("Display / I2C");
+  if (out.length === 0) out.push("Circuit Fundamentals");
+  return out.slice(0, 3);
+}
 
 export function KidsAcademyView({
   activeProject,
@@ -284,62 +323,60 @@ export function KidsAcademyView({
 
   if (subView === "hub") {
     const filters = ["All", "Starter", "Beginner", "Intermediate"];
+    const sortedCards = [...KIDS_GALLERY_CARDS].sort(
+      (a, b) => (DIFFICULTY_RANK[a.difficulty] ?? 9) - (DIFFICULTY_RANK[b.difficulty] ?? 9)
+    );
     const cards =
       filter === "All"
-        ? KIDS_GALLERY_CARDS
-        : KIDS_GALLERY_CARDS.filter((c) => c.difficulty === filter);
+        ? sortedCards
+        : sortedCards.filter((c) => c.difficulty === filter);
 
     return (
       <div className="space-y-5 text-slate-900">
-        {/* Hero Banner (Hands-On Build-It-Yourself Academy — No Voiceover) */}
-        <div className="rounded-3xl bg-gradient-to-r from-teal-500 via-sky-500 to-violet-500 p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-3 max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-semibold">
-              <span>⚡ FluxBench Hands-On Academy</span>
+        {/* Hero Banner (Learning Academy — open to all ages) */}
+        <div className="rounded-3xl bg-gradient-to-r from-teal-700 via-cyan-700 to-slate-900 p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-semibold">
+              <span>FluxBench Learning Academy</span>
               <span>•</span>
-              <span>Build Every Circuit From Scratch</span>
+              <span>{KIDS_GALLERY_CARDS.length} Guided Labs</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Build Real Circuits Step by Step!
+              Learn Electronics Step by Step
             </h2>
             <p className="text-sm text-white/90 leading-relaxed">
-              Every course starts on a clean breadboard at <strong>0%</strong>. Place your own
-              batteries, sensors, LEDs, and microcontrollers, drag &amp; rotate parts, connect real
-              wires, and watch our step-by-step coach check your live circuit!
+              Ordered from simple starter loops to sensors, motors, logic gates, and power systems.
+              Every lab starts cleanly at <strong>0%</strong> so you place, wire, and verify every
+              component yourself.
             </p>
-            <div className="flex flex-wrap gap-3 pt-1">
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              <button
+                onClick={() => startQuest("coin-flashlight-quest")}
+                className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow cursor-pointer"
+              >
+                Start #1: Flashlight Loop
+              </button>
               <button
                 onClick={() => startQuest("solar-sunbeam-lamp")}
-                className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-white text-teal-900 hover:bg-teal-50 font-bold text-sm shadow cursor-pointer"
               >
-                ☀️ Start Solar Panel Quest
+                Solar Panel Lab
               </button>
               <button
                 onClick={() => startQuest("car-headlight-delay")}
-                className="px-4 py-2.5 rounded-xl bg-white text-teal-800 hover:bg-teal-50 font-bold text-sm shadow cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold text-sm cursor-pointer"
               >
-                🚗 Car Headlight Delay
-              </button>
-              <button
-                onClick={() => startQuest("traffic-light-quest")}
-                className="px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 border border-white/40 text-white font-semibold text-sm cursor-pointer"
-              >
-                🚦 Traffic Light
-              </button>
-              <button
-                onClick={onLaunchMcp}
-                className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/40 text-white font-semibold text-sm cursor-pointer"
-              >
-                ✨ Invent with AI (MCP)
+                12V Delay Relay Lab
               </button>
             </div>
           </div>
 
-          <div className="hidden md:flex items-center gap-3 bg-white/15 border border-white/25 rounded-2xl p-4 backdrop-blur text-3xl">
-            <span>🚦</span>
-            <span>🚨</span>
-            <span>🍌</span>
-            <span>🌱</span>
+          {/* Clean preview of core starter components */}
+          <div className="hidden md:grid grid-cols-2 gap-2.5 bg-slate-950/35 border border-white/15 rounded-2xl p-3">
+            <ComponentThumbnail kind="battery_9v" className="w-16 h-12" />
+            <ComponentThumbnail kind="resistor" className="w-16 h-12" />
+            <ComponentThumbnail kind="led" ledColor="emerald" className="w-16 h-12" />
+            <ComponentThumbnail kind="solar_panel" className="w-16 h-12" />
           </div>
         </div>
 
@@ -392,33 +429,80 @@ export function KidsAcademyView({
           </button>
         </div>
 
-        {/* 6 Interactive Hands-On Courses Grid */}
+        {/* Learning Academy Labs Grid — real component previews & concept tags */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {cards.map((card) => {
             const stepCount = (ACADEMY_CURRICULUM[card.presetId] ?? []).length;
+            const preset = CIRCUIT_PRESETS.find((p) => p.id === card.presetId);
+            const previewParts = (preset?.components ?? []).slice(0, 4);
+            const concepts = deriveConcepts(card.presetId, preset?.tags ?? []);
             return (
               <div
                 key={card.id}
                 onClick={() => startQuest(card.presetId)}
-                className="group rounded-2xl bg-white border border-slate-200 hover:border-teal-400 hover:shadow-lg transition p-4 flex flex-col justify-between gap-3 cursor-pointer"
+                className="group rounded-2xl bg-white border border-slate-200 hover:border-teal-500 hover:shadow-lg transition p-4 flex flex-col justify-between gap-3 cursor-pointer"
               >
-                <div
-                  className={`h-28 rounded-xl bg-gradient-to-br ${card.accent} border flex items-center justify-center text-5xl group-hover:scale-[1.02] transition`}
-                >
-                  {card.emoji}
+                {/* Real primary-component schematic strip instead of generic emoji tiles */}
+                <div className="relative h-28 rounded-xl bg-[#0e1524] border border-slate-800 flex items-center justify-center gap-2 px-3 overflow-hidden group-hover:border-cyan-500/50 transition">
+                  <div
+                    className="absolute inset-0 opacity-20 pointer-events-none"
+                    style={{
+                      backgroundImage: "radial-gradient(#475569 1px, transparent 1px)",
+                      backgroundSize: "14px 14px",
+                    }}
+                  />
+                  {previewParts.length > 0 ? (
+                    previewParts.map((part, i) => (
+                      <React.Fragment key={part.id}>
+                        <div className="relative z-10 flex flex-col items-center gap-0.5 min-w-0">
+                          <ComponentThumbnail
+                            kind={part.kind}
+                            ledColor={part.params?.ledColor}
+                            className="w-12 h-10 drop-shadow"
+                          />
+                        </div>
+                        {i < previewParts.length - 1 && (
+                          <span className="relative z-10 w-3 h-[2px] bg-cyan-400/60 shrink-0 rounded-full" />
+                        )}
+                      </React.Fragment>
+                    ))
+                  ) : (
+                    <span className="text-4xl">{card.emoji}</span>
+                  )}
+                  <span className="absolute bottom-1.5 right-2 text-[10px] font-mono text-slate-400 bg-slate-950/70 px-1.5 py-0.5 rounded">
+                    {preset?.components.length ?? 0} parts • {preset?.wires.length ?? 0} wires
+                  </span>
                 </div>
-                <div className="space-y-1">
+
+                <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
-                    <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                    <span
+                      className={`px-2 py-0.5 rounded-full ${
+                        card.difficulty === "Starter"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : card.difficulty === "Beginner"
+                          ? "bg-sky-100 text-sky-800"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
                       {card.difficulty} • {card.time}
                     </span>
-                    <span className="text-teal-700 font-mono">{stepCount} Guided Steps</span>
+                    <span className="text-teal-700 font-mono">{stepCount} steps</span>
                   </div>
                   <h3 className="font-bold text-base text-slate-900">{card.title}</h3>
-                  <p className="text-xs text-slate-500">{card.hardware}</p>
+                  <div className="flex flex-wrap gap-1 pt-0.5">
+                    {concepts.map((tag) => (
+                      <span
+                        key={tag}
+                        className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                <div className="flex items-center justify-between pt-1">
-                  <span className="text-xs font-semibold text-teal-600 group-hover:translate-x-0.5 transition">
+                <div className="flex items-center justify-between pt-1 border-t border-slate-100">
+                  <span className="text-xs font-semibold text-teal-700 group-hover:translate-x-0.5 transition">
                     Build From Scratch →
                   </span>
                   <span className="text-[11px] font-mono text-slate-400">Starts at 0%</span>

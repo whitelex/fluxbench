@@ -80,7 +80,7 @@ function buildVerificationEmailHtml(name: string, confirmUrl: string): string {
                 Hi ${safeName}! 👋
               </p>
               <p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#334155;">
-                One quick click to confirm your email and unlock cloud saves, Dark &amp; Light lab themes, <strong>21 hands-on Kids Academy quests</strong>, and your AI circuit builder!
+                One quick click to confirm your email and unlock cloud saves, Dark &amp; Light lab themes, <strong>21 hands-on Learning Academy labs</strong>, and your AI circuit builder!
               </p>
 
               <!-- Big Friendly CTA Button -->
@@ -169,6 +169,12 @@ export async function sendVerificationEmail(params: {
   const apiKey = process.env.MAILGUN_API_KEY;
   const domain = process.env.MAILGUN_DOMAIN;
   if (!apiKey || !domain) {
+    if (process.env.NODE_ENV !== "production") {
+      console.log(
+        `\n[FluxBench Local Dev] Mailgun not configured — email confirmation link for ${params.to}:\n  ${params.confirmUrl}\n`
+      );
+      return;
+    }
     throw new Error("Mailgun is not configured (missing MAILGUN_API_KEY or MAILGUN_DOMAIN).");
   }
 
@@ -293,6 +299,12 @@ export async function sendPasswordResetEmail(params: {
   const apiKey = process.env.MAILGUN_API_KEY;
   const domain = process.env.MAILGUN_DOMAIN;
   if (!apiKey || !domain) {
+    if (process.env.NODE_ENV !== "production") {
+      console.log(
+        `\n[FluxBench Local Dev] Mailgun not configured — password reset link for ${params.to}:\n  ${params.resetUrl}\n`
+      );
+      return;
+    }
     throw new Error("Mailgun is not configured (missing MAILGUN_API_KEY or MAILGUN_DOMAIN).");
   }
 
