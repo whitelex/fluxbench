@@ -712,6 +712,51 @@ export function KidsAcademyView({
                             <strong className="text-amber-700">Why:</strong> {step.why}
                           </p>
                         )}
+                        {/* Exact Pin-to-Pin Wiring Checklist for the active step */}
+                        {isCurrent && step.blueprintWireIds.length > 0 && (() => {
+                          const formatEnd = (compId: string, pin: string) => {
+                            if (compId === "__breadboard__") {
+                              return `Breadboard (${pin.split("@")[0].replace("RAIL_TOP_POS", "Red +").replace("RAIL_TOP_NEG", "Blue −").replace("RAIL_BOT_POS", "Red +").replace("RAIL_BOT_NEG", "Blue −")})`;
+                            }
+                            const part = activeProject.components.find((p) => p.id === compId);
+                            const shortName = (part?.label ?? compId).split(" (")[0];
+                            return `${shortName} (${pin})`;
+                          };
+                          const stepWires = step.blueprintWireIds
+                            .map((wId) => activeProject.wires.find((w) => w.id === wId))
+                            .filter((w): w is CircuitWire => Boolean(w));
+                          return (
+                            <div className="rounded-lg bg-slate-900 border border-slate-700 p-2 space-y-1 text-[10.5px] font-mono text-slate-200">
+                              <div className="text-[9.5px] font-sans font-bold uppercase tracking-wider text-cyan-300 px-0.5">
+                                Exact Wiring ({stepWires.length} {stepWires.length === 1 ? "wire" : "wires"})
+                              </div>
+                              {stepWires.map((bw) => {
+                                const connected = wires.some(
+                                  (w) =>
+                                    (w.fromComp === bw.fromComp && w.fromPin === bw.fromPin && w.toComp === bw.toComp && w.toPin === bw.toPin) ||
+                                    (w.fromComp === bw.toComp && w.fromPin === bw.toPin && w.toComp === bw.fromComp && w.toPin === bw.fromPin)
+                                );
+                                return (
+                                  <div
+                                    key={bw.id}
+                                    className={`flex items-center gap-1.5 rounded px-1.5 py-0.5 ${
+                                      connected ? "bg-emerald-950/60 text-emerald-300 line-through opacity-80" : "bg-slate-800/70"
+                                    }`}
+                                  >
+                                    <span
+                                      className="w-2 h-2 rounded-full shrink-0"
+                                      style={{ backgroundColor: bw.color }}
+                                    />
+                                    <span className="truncate">
+                                      {formatEnd(bw.fromComp, bw.fromPin)} → {formatEnd(bw.toComp, bw.toPin)}
+                                    </span>
+                                    {connected && <span className="ml-auto font-bold text-emerald-400">✓</span>}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          );
+                        })()}
                       </div>
                     )}
 

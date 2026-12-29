@@ -726,7 +726,7 @@ export const EXTRA_ACADEMY_CURRICULUM: Record<string, AcademyBuildStep[]> = {
       id: "vc-1",
       title: "1. Build the Ignition RUN/START Warning Branch (F1 1A → L1 & K1-86)",
       why: "F1 protects the ignition branch (1A). In RUN/START, K1 energizes to open 30–87a (silencing the siren!) and powers L1 when Contact A closes on an open door.",
-      howTo: "Add 12V Battery, Ignition Switch, F1 (1A), L1 (12V LED), K1 SPDT Relay, Dual Door Sensor & GND — wire per schedule!",
+      howTo: "Add the 7 parts below, then follow the exact pin-to-pin wiring list shown right below this step! Every pin dot on the board is labeled.",
       neededKinds: ["battery_car", "ignition_switch", "blade_fuse", "led_12v", "relay_12v_spdt", "dual_door_sensor", "ground"],
       blueprintCompIds: ["bat_van", "ign_sw", "f1", "l1", "k1", "door1", "gnd1"],
       blueprintWireIds: ["vc_g0", "vc_i1", "vc_i2", "vc_i3", "vc_i4", "vc_la", "vc_ga", "vc_k85"],

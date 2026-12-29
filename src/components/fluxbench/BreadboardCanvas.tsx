@@ -2050,6 +2050,17 @@ export function BreadboardCanvas({
               c.kind === "solar_panel";
             const isBoardPart =
               c.kind === "mcu" || c.kind === "rpi_pico" || c.kind === "arduino_uno";
+            const isLabeledMultiPin =
+              c.kind === "relay_12v_spdt" ||
+              c.kind === "oneshot_timer" ||
+              c.kind === "dual_door_sensor" ||
+              c.kind === "ignition_switch" ||
+              c.kind === "blade_fuse" ||
+              c.kind === "delay_timer" ||
+              c.kind === "relay" ||
+              c.kind === "buck_converter" ||
+              c.kind === "reg_7805" ||
+              c.kind === "opamp";
 
             return (
               <g key={`pins-${c.id}`} transform={`translate(${c.x}, ${c.y})`}>
@@ -2063,7 +2074,7 @@ export function BreadboardCanvas({
                     ? 8.5
                     : isHovered
                     ? 8
-                    : isPowerPart || isBoardPart || wireMode || isSelected
+                    : isPowerPart || isBoardPart || isLabeledMultiPin || wireMode || isSelected
                     ? 6.2
                     : 5;
 
@@ -2099,6 +2110,32 @@ export function BreadboardCanvas({
                         >
                           {p === "-" ? "−" : p}
                         </text>
+                      )}
+                      {/* Permanent crisp pin names on multi-pin relays, timers, sensors & switches */}
+                      {isLabeledMultiPin && (
+                        <g transform={`translate(0, ${off.dy >= 0 ? 12 : -10})`} style={{ pointerEvents: "none" }}>
+                          <rect
+                            x={Math.max(-22, -(p.length * 3.1 + 3))}
+                            y="-6.5"
+                            width={Math.min(44, p.length * 6.2 + 6)}
+                            height="12"
+                            rx="3"
+                            fill={kidsTheme ? "rgba(255,255,255,0.92)" : "rgba(2,6,23,0.9)"}
+                            stroke={kidsTheme ? "#94a3b8" : "#334155"}
+                            strokeWidth="0.7"
+                          />
+                          <text
+                            x="0"
+                            y="2"
+                            textAnchor="middle"
+                            fill={kidsTheme ? "#0f172a" : "#e2e8f0"}
+                            fontSize="7"
+                            fontWeight="800"
+                            fontFamily="monospace"
+                          >
+                            {p}
+                          </text>
+                        </g>
                       )}
                       {isHovered && (
                         <g transform="translate(0, -16)" style={{ pointerEvents: "none" }}>
