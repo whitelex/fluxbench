@@ -21,6 +21,8 @@ import { COMPONENT_KNOWLEDGE } from "@/lib/sim/knowledge";
 import { CIRCUIT_PRESETS, KIDS_GALLERY_CARDS } from "@/lib/sim/presets";
 import { isBatteryOrSource } from "@/lib/sim/solver";
 import type {
+  CanvasDrawing,
+  CanvasLabel,
   CircuitComponent,
   CircuitProject,
   CircuitWire,
@@ -85,6 +87,10 @@ interface KidsAcademyViewProps {
   onLaunchMcp: () => void;
   breadboardCols?: number;
   onChangeBreadboardCols?: (cols: number) => void;
+  drawings?: CanvasDrawing[];
+  labels?: CanvasLabel[];
+  onAddDrawing?: (d: CanvasDrawing) => void;
+  onAddLabel?: (l: CanvasLabel) => void;
 }
 
 const BANANA_KEYS = [
@@ -189,6 +195,10 @@ export function KidsAcademyView({
   onLaunchMcp,
   breadboardCols = 22,
   onChangeBreadboardCols,
+  drawings = [],
+  labels = [],
+  onAddDrawing,
+  onAddLabel,
 }: KidsAcademyViewProps) {
   const [subView, setSubView] = useState<"hub" | "quest">("hub");
   const [filter, setFilter] = useState<string>("All");
@@ -198,6 +208,8 @@ export function KidsAcademyView({
   const [traySearch, setTraySearch] = useState("");
   const [showGhosts, setShowGhosts] = useState(true);
   const [showBreadboard, setShowBreadboard] = useState(false);
+  const [drawMode, setDrawMode] = useState(false);
+  const [labelMode, setLabelMode] = useState(false);
   const [infoKind, setInfoKind] = useState<ComponentKind | null>(null);
   const [pianoPlayed, setPianoPlayed] = useState(false);
   const [thresholdVal, setThresholdVal] = useState<number>(
@@ -963,6 +975,34 @@ export function KidsAcademyView({
                 </button>
 
                 <button
+                  onClick={() => {
+                    setDrawMode((v) => !v);
+                    setLabelMode(false);
+                  }}
+                  className={`px-2.5 py-1 rounded-full border font-semibold cursor-pointer ${
+                    drawMode
+                      ? "bg-sky-600 text-white border-sky-600"
+                      : "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300"
+                  }`}
+                  title="Dot-to-dot straight-line drawing tool (double-click to finish)"
+                >
+                  {drawMode ? "Drawing..." : "Draw"}
+                </button>
+                <button
+                  onClick={() => {
+                    setLabelMode((v) => !v);
+                    setDrawMode(false);
+                  }}
+                  className={`px-2.5 py-1 rounded-full border font-semibold cursor-pointer ${
+                    labelMode
+                      ? "bg-violet-600 text-white border-violet-600"
+                      : "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300"
+                  }`}
+                  title="Click canvas to add a text annotation"
+                >
+                  Note
+                </button>
+                <button
                   onClick={() => setShowBreadboard((v) => !v)}
                   className={`px-2.5 py-1 rounded-full border font-semibold cursor-pointer ${
                     showBreadboard
@@ -1233,6 +1273,15 @@ export function KidsAcademyView({
               breadboardCols={breadboardCols}
               onChangeBreadboardCols={onChangeBreadboardCols}
               showBreadboard={showBreadboard}
+              drawings={drawings}
+              labels={labels}
+              drawMode={drawMode}
+              labelMode={labelMode}
+              onAddDrawing={onAddDrawing}
+              onAddLabel={(l) => {
+                onAddLabel?.(l);
+                setLabelMode(false);
+              }}
             />
 
             {/* Interactive 4-Key Musical Banana Piano Deck */}

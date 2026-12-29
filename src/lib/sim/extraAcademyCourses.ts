@@ -132,6 +132,102 @@ export const EXTRA_ACADEMY_PRESETS: CircuitProject[] = [
       { id: "vc_s1", fromComp: "t1", fromPin: "NO", toComp: "siren1", toPin: "+", color: "#10b981" },
       { id: "vc_s2", fromComp: "siren1", fromPin: "-", toComp: "gnd1", toPin: "GND", color: "#3b82f6" },
     ],
+    // Top-view GMC Cube Van outline (hood, cab, cargo box, side mirrors & rear roll-up door)
+    drawings: [
+      // Hood & Cab body
+      {
+        id: "van_cab",
+        closed: true,
+        color: "#38bdf8",
+        width: 2.5,
+        fill: "#0ea5e9",
+        fillOpacity: 0.06,
+        points: [
+          { x: 20, y: 120 },
+          { x: 40, y: 80 },
+          { x: 220, y: 60 },
+          { x: 220, y: 320 },
+          { x: 40, y: 300 },
+          { x: 20, y: 260 },
+        ],
+      },
+      // Windshield line
+      {
+        id: "van_windshield",
+        color: "#7dd3fc",
+        width: 2,
+        dashed: true,
+        points: [
+          { x: 110, y: 74 },
+          { x: 110, y: 306 },
+        ],
+      },
+      // Driver & passenger side mirrors
+      {
+        id: "van_mirror_l",
+        closed: true,
+        color: "#64748b",
+        width: 2,
+        fill: "#334155",
+        fillOpacity: 0.35,
+        points: [{ x: 135, y: 50 }, { x: 165, y: 50 }, { x: 165, y: 66 }, { x: 135, y: 66 }],
+      },
+      {
+        id: "van_mirror_r",
+        closed: true,
+        color: "#64748b",
+        width: 2,
+        fill: "#334155",
+        fillOpacity: 0.35,
+        points: [{ x: 135, y: 314 }, { x: 165, y: 314 }, { x: 165, y: 330 }, { x: 135, y: 330 }],
+      },
+      // Main Cube Van Cargo Box
+      {
+        id: "van_box",
+        closed: true,
+        color: "#94a3b8",
+        width: 3,
+        fill: "#64748b",
+        fillOpacity: 0.08,
+        points: [
+          { x: 225, y: 40 },
+          { x: 760, y: 40 },
+          { x: 760, y: 340 },
+          { x: 225, y: 340 },
+        ],
+      },
+      // Rear Roll-Up Door indicator
+      {
+        id: "van_rear_door",
+        color: "#f43f5e",
+        width: 4,
+        dashed: true,
+        points: [
+          { x: 760, y: 75 },
+          { x: 760, y: 305 },
+        ],
+      },
+      // Front headlights accent
+      {
+        id: "van_hl_l",
+        color: "#fde047",
+        width: 4,
+        points: [{ x: 28, y: 125 }, { x: 28, y: 145 }],
+      },
+      {
+        id: "van_hl_r",
+        color: "#fde047",
+        width: 4,
+        points: [{ x: 28, y: 235 }, { x: 28, y: 255 }],
+      },
+    ],
+    labels: [
+      { id: "lbl_hood", x: 64, y: 58, text: "HOOD / ENGINE", color: "#38bdf8", size: 10, bold: true },
+      { id: "lbl_cab", x: 166, y: 52, text: "CABIN (DASH)", color: "#7dd3fc", size: 11, bold: true },
+      { id: "lbl_box", x: 492, y: 26, text: "CUBE VAN CARGO BOX (TOP VIEW)", color: "#cbd5e1", size: 12, bold: true },
+      { id: "lbl_door", x: 756, y: 356, text: "REAR ROLL-UP DOOR", color: "#fb7185", size: 10, bold: true },
+      { id: "lbl_gnd", x: 455, y: 354, text: "COMMON CHASSIS GROUND", color: "#60a5fa", size: 9, bold: true },
+    ],
     firmwareCpp: `// Pure Hardwired 12V Automotive Safety Logic (No MCU Needed!)\n// Ignition OFF + S1 ON + Door Open -> T1 fires one 60s siren pulse.\n// Ignition RUN or START -> K1 energizes, opening 30-87a (kills T1 & siren) and lighting L1 if door open!`,
     firmwarePython: `# Bench Qualification Truth Table:\n# RUN/START + Door Open -> L1 ON, Siren OFF (T1 unpowered)\n# OFF + S1 ON + Door Open -> One 60s siren pulse, then lockout if held >90s`,
     blocks: {

@@ -1,6 +1,8 @@
 import { MongoClient, type Collection, type Db, type ObjectId } from "mongodb";
 import type {
   AppMode,
+  CanvasDrawing,
+  CanvasLabel,
   CircuitComponent,
   CircuitWire,
   EnvironmentState,
@@ -33,6 +35,8 @@ export interface SimulationDoc {
   presetId?: string;
   components: CircuitComponent[];
   wires: CircuitWire[];
+  drawings?: CanvasDrawing[];
+  labels?: CanvasLabel[];
   firmwareCpp: string;
   firmwarePython: string;
   env?: Partial<EnvironmentState>;

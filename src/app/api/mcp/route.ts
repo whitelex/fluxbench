@@ -132,8 +132,31 @@ const MCP_TOOLS = [
         wires: { type: "array", description: "Array of CircuitWire objects" },
         firmwareCpp: { type: "string", description: "Optional Arduino C++ firmware" },
         firmwarePython: { type: "string", description: "Optional MicroPython firmware" },
+        drawings: {
+          type: "array",
+          description: "Optional dot-to-dot vector outlines (e.g. cube van top view, enclosure). Each item: { id, points:[{x,y}], closed?, color?, width?, dashed?, fill?, fillOpacity? }",
+        },
+        labels: {
+          type: "array",
+          description: "Optional text annotations placed on canvas. Each item: { id, x, y, text, color?, size?, bold? }",
+        },
       },
       required: ["name", "components", "wires"],
+    },
+  },
+  {
+    name: "draw_annotations",
+    description:
+      "Add or replace crisp dot-to-dot vector outlines (e.g. vehicle/van top view, enclosure zones) and text labels on an existing saved FluxBench simulation (requires Bearer API key).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        simulationId: { type: "string", description: "MongoDB simulation ID from list_my_simulations" },
+        drawings: { type: "array", description: "Array of CanvasDrawing objects ({ id, points:[{x,y}], closed?, color?, width?, dashed?, fill?, fillOpacity? })" },
+        labels: { type: "array", description: "Array of CanvasLabel objects ({ id, x, y, text, color?, size?, bold? })" },
+        replace: { type: "boolean", description: "If true, replaces existing drawings/labels; otherwise appends (default false)" },
+      },
+      required: ["simulationId"],
     },
   },
   {
@@ -362,6 +385,68 @@ export async function POST(req: NextRequest) {
         );
       }
 
+      if (toolName === "draw_annotations") {
+        if (!auth) {
+          return NextResponse.json(
+            {
+              jsonrpc: "2.0",
+              id,
+              error: { code: -32001, message: "Authentication required (Bearer API key)." },
+            },
+            { status: 401, headers: CORS_HEADERS }
+          );
+        }
+        const simId = String(args.simulationId ?? "");
+        if (!ObjectId.isValid(simId)) {
+          return NextResponse.json(
+            { jsonrpc: "2.0", id, error: { code: -32602, message: "Valid simulationId required." } },
+            { status: 400, headers: CORS_HEADERS }
+          );
+        }
+        const col = await getSimulationsCollection();
+        const existing = await col.findOne({ _id: new ObjectId(simId), userId: auth.userId });
+        if (!existing) {
+          return NextResponse.json(
+            { jsonrpc: "2.0", id, error: { code: -32004, message: "Simulation not found." } },
+            { status: 404, headers: CORS_HEADERS }
+          );
+        }
+        const replace = Boolean(args.replace);
+        const nextDrawings = Array.isArray(args.drawings)
+          ? replace
+            ? args.drawings
+            : [...(existing.drawings ?? []), ...args.drawings]
+          : existing.drawings ?? [];
+        const nextLabels = Array.isArray(args.labels)
+          ? replace
+            ? args.labels
+            : [...(existing.labels ?? []), ...args.labels]
+          : existing.labels ?? [];
+        await col.updateOne(
+          { _id: new ObjectId(simId), userId: auth.userId },
+          { $set: { drawings: nextDrawings, labels: nextLabels, updatedAt: new Date() } }
+        );
+        return NextResponse.json(
+          {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              content: [
+                {
+                  type: "text",
+                  text: JSON.stringify(
+                    { ok: true, simulationId: simId, drawingCount: nextDrawings.length, labelCount: nextLabels.length },
+                    null,
+                    2
+                  ),
+                },
+              ],
+            },
+          },
+          { headers: CORS_HEADERS }
+        );
+      }
+
       if (toolName === "get_simulation") {
         if (!auth) {
           return NextResponse.json(
@@ -438,6 +523,8 @@ export async function POST(req: NextRequest) {
         const description = String(args.description ?? "Created via FluxBench MCP").trim().slice(0, 280);
         const rawComps = Array.isArray(args.components) ? (args.components as CircuitComponent[]) : [];
         const rawWires = Array.isArray(args.wires) ? (args.wires as CircuitWire[]) : [];
+        const rawDrawings = Array.isArray(args.drawings) ? args.drawings : undefined;
+        const rawLabels = Array.isArray(args.labels) ? args.labels : undefined;
         const firmwareCpp = String(args.firmwareCpp ?? "");
         const firmwarePython = String(args.firmwarePython ?? "");
 
@@ -504,6 +591,8 @@ export async function POST(req: NextRequest) {
                 mode: "breadboard" as AppMode,
                 components: normalizedComps,
                 wires: normalizedWires,
+                ...(rawDrawings ? { drawings: rawDrawings } : {}),
+                ...(rawLabels ? { labels: rawLabels } : {}),
                 firmwareCpp,
                 firmwarePython,
                 updatedAt: now,
@@ -526,6 +615,8 @@ export async function POST(req: NextRequest) {
             mode: "breadboard",
             components: normalizedComps,
             wires: normalizedWires,
+            ...(rawDrawings ? { drawings: rawDrawings } : {}),
+            ...(rawLabels ? { labels: rawLabels } : {}),
             firmwareCpp,
             firmwarePython,
             createdAt: now,

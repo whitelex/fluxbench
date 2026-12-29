@@ -23,6 +23,7 @@ import {
   Minimize2,
   Moon,
   Pause,
+  Pencil,
   Play,
   Plus,
   Redo2,
@@ -34,6 +35,7 @@ import {
   Sparkles,
   Sun,
   Trash2,
+  Type,
   Undo2,
   User as UserIcon,
   Volume2,
@@ -50,6 +52,8 @@ import { CIRCUIT_PRESETS } from "@/lib/sim/presets";
 import { isBatteryOrSource, runCircuitSimulation } from "@/lib/sim/solver";
 import type {
   AppMode,
+  CanvasDrawing,
+  CanvasLabel,
   CircuitComponent,
   CircuitWire,
   ComponentKind,
@@ -193,6 +197,10 @@ export function FluxBenchApp() {
 
   const [components, setComponents] = useState<CircuitComponent[]>(activeProject.components);
   const [wires, setWires] = useState<CircuitWire[]>(activeProject.wires);
+  const [drawings, setDrawings] = useState<CanvasDrawing[]>(activeProject.drawings ?? []);
+  const [labels, setLabels] = useState<CanvasLabel[]>(activeProject.labels ?? []);
+  const [drawMode, setDrawMode] = useState(false);
+  const [labelMode, setLabelMode] = useState(false);
   const [firmwareCpp, setFirmwareCpp] = useState<string>(activeProject.firmwareCpp);
   const [firmwarePython, setFirmwarePython] = useState<string>(activeProject.firmwarePython);
   const [activeLang, setActiveLang] = useState<"cpp" | "python">("cpp");
@@ -443,6 +451,8 @@ export function FluxBenchApp() {
     pushHistory();
     setComponents([]);
     setWires([]);
+    setDrawings([]);
+    setLabels([]);
     setSelectedId(null);
     setSelectedWireId(null);
     setAiSnapshot(null);
@@ -455,6 +465,8 @@ export function FluxBenchApp() {
     setPresetId(newId);
     setComponents([]);
     setWires([]);
+    setDrawings(next.drawings ? next.drawings.map((d) => ({ ...d, points: d.points.map((p) => ({ ...p })) })) : []);
+    setLabels(next.labels ? next.labels.map((l) => ({ ...l })) : []);
     setFirmwareCpp(next.firmwareCpp);
     setFirmwarePython(next.firmwarePython);
     setSelectedId(null);
@@ -526,6 +538,8 @@ export function FluxBenchApp() {
       next.components.map((c) => ({ ...c, params: c.params ? { ...c.params } : undefined }))
     );
     setWires(next.wires.map((w) => ({ ...w })));
+    setDrawings(next.drawings ? next.drawings.map((d) => ({ ...d, points: d.points.map((p) => ({ ...p })) })) : []);
+    setLabels(next.labels ? next.labels.map((l) => ({ ...l })) : []);
     setFirmwareCpp(next.firmwareCpp);
     setFirmwarePython(next.firmwarePython);
     setSelectedId(null);
@@ -992,6 +1006,8 @@ export function FluxBenchApp() {
       name: activeSimName || activeProject.name,
       components,
       wires,
+      drawings,
+      labels,
       firmwareCpp,
       firmwarePython,
     };
@@ -1018,6 +1034,8 @@ export function FluxBenchApp() {
       pushHistory();
       setComponents(parsed.components);
       setWires(parsed.wires);
+      if (Array.isArray(parsed.drawings)) setDrawings(parsed.drawings);
+      if (Array.isArray(parsed.labels)) setLabels(parsed.labels);
       if (typeof parsed.firmwareCpp === "string") setFirmwareCpp(parsed.firmwareCpp);
       if (typeof parsed.firmwarePython === "string") setFirmwarePython(parsed.firmwarePython);
       if (typeof parsed.name === "string" && parsed.name.trim()) setActiveSimName(parsed.name.trim());
@@ -1780,6 +1798,38 @@ export function FluxBenchApp() {
                   {showBreadboard ? "Breadboard: ON" : "Breadboard: OFF"}
                 </button>
                 <button
+                  onClick={() => {
+                    setDrawMode((v) => !v);
+                    setLabelMode(false);
+                    setWireMode(false);
+                  }}
+                  title="Dot-to-Dot Straight-Line Drawing Tool (click grid points, double-click or click start dot to finish)"
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${
+                    drawMode
+                      ? "bg-sky-500 text-slate-950 border-sky-400 font-semibold"
+                      : "bg-[#141821] border-[#262c3a] text-slate-300"
+                  }`}
+                >
+                  <Pencil className="w-3 h-3" />
+                  {drawMode ? "Drawing..." : "Draw"}
+                </button>
+                <button
+                  onClick={() => {
+                    setLabelMode((v) => !v);
+                    setDrawMode(false);
+                    setWireMode(false);
+                  }}
+                  title="Add Text Annotation Label (e.g. CABIN, CARGO BOX, FUSE PANEL)"
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${
+                    labelMode
+                      ? "bg-violet-500 text-white border-violet-400 font-semibold"
+                      : "bg-[#141821] border-[#262c3a] text-slate-300"
+                  }`}
+                >
+                  <Type className="w-3 h-3" />
+                  Note
+                </button>
+                <button
                   onClick={() => setWireMode((w) => !w)}
                   title="Wire Tool (W)"
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${
@@ -1943,6 +1993,19 @@ export function FluxBenchApp() {
                   breadboardCols={breadboardCols}
                   onChangeBreadboardCols={setBreadboardCols}
                   showBreadboard={showBreadboard}
+                  drawings={drawings}
+                  labels={labels}
+                  drawMode={drawMode}
+                  labelMode={labelMode}
+                  onAddDrawing={(d) => {
+                    setDrawings((prev) => [...prev, d]);
+                    flashToast("Outline added! Click Draw again or pick another tool.");
+                  }}
+                  onAddLabel={(l) => {
+                    setLabels((prev) => [...prev, l]);
+                    setLabelMode(false);
+                    flashToast(`Added label "${l.text}"`);
+                  }}
                 />
               </div>
 
@@ -2833,6 +2896,10 @@ export function FluxBenchApp() {
             }}
             breadboardCols={breadboardCols}
             onChangeBreadboardCols={setBreadboardCols}
+            drawings={drawings}
+            labels={labels}
+            onAddDrawing={(d) => setDrawings((prev) => [...prev, d])}
+            onAddLabel={(l) => setLabels((prev) => [...prev, l])}
           />
         )}
 

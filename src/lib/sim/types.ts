@@ -225,6 +225,27 @@ export interface SimTelemetry {
   buzzerActiveHz: number;
 }
 
+export interface CanvasDrawing {
+  id: string;
+  points: { x: number; y: number }[];
+  closed?: boolean;
+  color?: string;
+  width?: number;
+  dashed?: boolean;
+  fill?: string;
+  fillOpacity?: number;
+}
+
+export interface CanvasLabel {
+  id: string;
+  x: number;
+  y: number;
+  text: string;
+  color?: string;
+  size?: number;
+  bold?: boolean;
+}
+
 export interface CircuitProject {
   id: string;
   name: string;
@@ -235,6 +256,8 @@ export interface CircuitProject {
   tags: string[];
   components: CircuitComponent[];
   wires: CircuitWire[];
+  drawings?: CanvasDrawing[];
+  labels?: CanvasLabel[];
   firmwareCpp: string;
   firmwarePython: string;
   blocks: {

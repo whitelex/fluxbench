@@ -14,6 +14,8 @@ import {
   snapComponentToBreadboard,
 } from "@/lib/sim/breadboard";
 import type {
+  CanvasDrawing,
+  CanvasLabel,
   CircuitComponent,
   CircuitWire,
   EnvironmentState,
@@ -54,6 +56,12 @@ interface BreadboardCanvasProps {
   breadboardCols?: number;
   onChangeBreadboardCols?: (cols: number) => void;
   showBreadboard?: boolean;
+  drawings?: CanvasDrawing[];
+  labels?: CanvasLabel[];
+  drawMode?: boolean;
+  labelMode?: boolean;
+  onAddDrawing?: (drawing: CanvasDrawing) => void;
+  onAddLabel?: (label: CanvasLabel) => void;
 }
 
 function getResistorBands(ohms: number): [string, string, string] {
@@ -144,6 +152,12 @@ export function BreadboardCanvas({
   breadboardCols: controlledCols,
   onChangeBreadboardCols,
   showBreadboard = true,
+  drawings = [],
+  labels = [],
+  drawMode = false,
+  labelMode = false,
+  onAddDrawing,
+  onAddLabel,
 }: BreadboardCanvasProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [internalCols, setInternalCols] = useState(BB_COLS);
@@ -179,6 +193,22 @@ export function BreadboardCanvas({
   const [mouseSvg, setMouseSvg] = useState<{ x: number; y: number } | null>(null);
   const [hoveredPin, setHoveredPin] = useState<string | null>(null);
   const [hoveredStrip, setHoveredStrip] = useState<string | null>(null);
+  const [draftPoints, setDraftPoints] = useState<{ x: number; y: number }[]>([]);
+
+  const finishDraftDrawing = (closeShape = false) => {
+    if (draftPoints.length >= 2 && onAddDrawing) {
+      onAddDrawing({
+        id: `drw_${Date.now()}`,
+        points: draftPoints,
+        closed: closeShape,
+        color: activeWireColor || "#38bdf8",
+        width: 2.5,
+        fill: closeShape ? activeWireColor || "#38bdf8" : undefined,
+        fillOpacity: closeShape ? 0.08 : undefined,
+      });
+    }
+    setDraftPoints([]);
+  };
 
   const handleFitBoard = (targetCols = cols) => {
     const targetW = getBreadboardWidth(targetCols);
@@ -525,8 +555,37 @@ export function BreadboardCanvas({
         onPointerLeave={handlePointerUp}
         onClick={(e) => {
           if (panning?.moved) return;
+          const pos = toSvgCoords(e.clientX, e.clientY);
+          if (labelMode && onAddLabel) {
+            const text = window.prompt("Annotation text (e.g. CABIN, CARGO BOX, FUSE PANEL):");
+            if (text && text.trim()) {
+              onAddLabel({
+                id: `lbl_${Date.now()}`,
+                x: Math.round(pos.x / 10) * 10,
+                y: Math.round(pos.y / 10) * 10,
+                text: text.trim().slice(0, 48),
+                color: kidsTheme ? "#0f172a" : "#e2e8f0",
+                size: 11,
+                bold: true,
+              });
+            }
+            return;
+          }
+          if (drawMode) {
+            const gx = Math.round(pos.x / 20) * 20;
+            const gy = Math.round(pos.y / 20) * 20;
+            // Closing click near start point finishes as a closed polygon!
+            if (
+              draftPoints.length >= 3 &&
+              Math.hypot(gx - draftPoints[0].x, gy - draftPoints[0].y) <= 18
+            ) {
+              finishDraftDrawing(true);
+              return;
+            }
+            setDraftPoints((prev) => [...prev, { x: gx, y: gy }]);
+            return;
+          }
           if (wireStart) {
-            const pos = toSvgCoords(e.clientX, e.clientY);
             const sx = snapGrid ? Math.round(pos.x / 10) * 10 : pos.x;
             const sy = snapGrid ? Math.round(pos.y / 10) * 10 : pos.y;
             setWireWaypoints((prev) => [...prev, { x: sx, y: sy }]);
@@ -535,7 +594,17 @@ export function BreadboardCanvas({
           onSelectComponent(null);
           onSelectWire?.(null);
         }}
+        onDoubleClick={() => {
+          if (drawMode && draftPoints.length >= 2) {
+            finishDraftDrawing(false);
+          }
+        }}
         onContextMenu={(e) => {
+          if (drawMode && draftPoints.length > 0) {
+            e.preventDefault();
+            finishDraftDrawing(false);
+            return;
+          }
           if (wireStart) {
             e.preventDefault();
             setWireStart(null);
@@ -601,6 +670,74 @@ export function BreadboardCanvas({
             .smoke-puff-3 { animation: smokeRise 1.6s ease-out 1.05s infinite; }
           `}</style>
         </defs>
+
+        {/* LAYER 0.5: User & AI/MCP Drawings (e.g. Cube Van Top View) + Text Annotations */}
+        <g style={{ pointerEvents: "none" }}>
+          {drawings.map((d) => {
+            if (!d.points || d.points.length < 2) return null;
+            const ptsStr = d.points.map((p) => `${p.x},${p.y}`).join(" ");
+            return d.closed ? (
+              <polygon
+                key={d.id}
+                points={ptsStr}
+                fill={d.fill ?? "none"}
+                fillOpacity={d.fillOpacity ?? 0.08}
+                stroke={d.color ?? "#94a3b8"}
+                strokeWidth={d.width ?? 2.5}
+                strokeDasharray={d.dashed ? "8 5" : undefined}
+                strokeLinejoin="round"
+              />
+            ) : (
+              <polyline
+                key={d.id}
+                points={ptsStr}
+                fill="none"
+                stroke={d.color ?? "#94a3b8"}
+                strokeWidth={d.width ?? 2.5}
+                strokeDasharray={d.dashed ? "8 5" : undefined}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            );
+          })}
+          {labels.map((l) => (
+            <text
+              key={l.id}
+              x={l.x}
+              y={l.y}
+              textAnchor="middle"
+              fill={kidsTheme && l.color === "#cbd5e1" ? "#334155" : l.color ?? (kidsTheme ? "#334155" : "#cbd5e1")}
+              fontSize={l.size ?? 11}
+              fontWeight={l.bold === false ? "600" : "800"}
+              fontFamily="ui-sans-serif, system-ui, sans-serif"
+              letterSpacing="0.06em"
+            >
+              {l.text}
+            </text>
+          ))}
+          {/* Live Dot-to-Dot Drawing Preview */}
+          {drawMode && draftPoints.length > 0 && (
+            <g>
+              <polyline
+                points={[
+                  ...draftPoints,
+                  ...(mouseSvg
+                    ? [{ x: Math.round(mouseSvg.x / 20) * 20, y: Math.round(mouseSvg.y / 20) * 20 }]
+                    : []),
+                ]
+                  .map((p) => `${p.x},${p.y}`)
+                  .join(" ")}
+                fill="none"
+                stroke={activeWireColor || "#38bdf8"}
+                strokeWidth="2.5"
+                strokeDasharray="6 4"
+              />
+              {draftPoints.map((pt, i) => (
+                <circle key={i} cx={pt.x} cy={pt.y} r="4.5" fill="#22d3ee" stroke="#ffffff" strokeWidth="1.5" />
+              ))}
+            </g>
+          )}
+        </g>
 
         {/* LAYER 1: Realistic Tactile Breadboard Base (Optional — toggleable for direct point-to-point wiring!) */}
         {showBreadboard && (
