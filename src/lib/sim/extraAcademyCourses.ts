@@ -48,6 +48,104 @@ function hasLitKind(ctx: AcademyCheckContext, kind: ComponentKind, minLit = 0.15
 }
 
 export const EXTRA_ACADEMY_PRESETS: CircuitProject[] = [
+  // Arduino Coding #1: Blink Your First LED ("Hello World")
+  {
+    id: "arduino-blink-led",
+    name: "Arduino Coding #1: Blink an LED",
+    subtitle: "Write and understand your very first Arduino program! Make an LED blink like a lighthouse using setup(), loop(), and delay().",
+    category: "kids",
+    difficulty: "Starter",
+    durationMin: 10,
+    tags: ["Arduino C++", "Coding", "LED", "Starter"],
+    components: [
+      { id: "uno1", kind: "arduino_uno", label: "Arduino Uno", x: 105, y: 195, schX: 110, schY: 185, value: 5.0, unit: "V", pins: ["5V", "3V3", "A0", "GND", "PWM", "D8", "SDA", "SCL"], params: { pwmDuty: 50, pwmFreqHz: 980 } },
+      { id: "r1", kind: "resistor", label: "R1 (220Ω)", x: 319, y: 148, schX: 300, schY: 160, value: 220, unit: "Ω", pins: ["A", "B"] },
+      { id: "led1", kind: "led", label: "Blink LED", x: 439, y: 148, schX: 430, schY: 160, value: 2.0, unit: "V", pins: ["+", "-"], params: { ledColor: "emerald", forwardV: 2.0 } },
+    ],
+    wires: [
+      { id: "ab_1", fromComp: "uno1", fromPin: "D8", toComp: "r1", toPin: "A", color: "#f59e0b" },
+      { id: "ab_2", fromComp: "r1", fromPin: "B", toComp: "led1", toPin: "+", color: "#22d3ee" },
+      { id: "ab_3", fromComp: "led1", fromPin: "-", toComp: "uno1", toPin: "GND", color: "#3b82f6" },
+    ],
+    firmwareCpp: `// Arduino Coding #1: Blink Your First LED!\n// pinMode() tells Arduino pin D8 to send electricity OUT.\nvoid setup() {\n  pinMode(8, OUTPUT);\n}\n\n// loop() repeats forever: ON -> wait -> OFF -> wait!\nvoid loop() {\n  digitalWrite(8, HIGH); // Turn LED ON!\n  delay(500);            // Wait half a second\n  digitalWrite(8, LOW);  // Turn LED OFF!\n  delay(500);            // Wait half a second\n}`,
+    firmwarePython: `# MicroPython Blink (same idea as Arduino!)\nimport time\nfrom machine import Pin\n\nled = Pin(8, Pin.OUT)\nwhile True:\n    led.value(1)     # Turn LED ON\n    time.sleep(0.5)  # Wait 0.5 seconds\n    led.value(0)     # Turn LED OFF\n    time.sleep(0.5)`,
+    blocks: {
+      trigger: "forever (inside Arduino loop)",
+      condition: "send HIGH / LOW to pin D8",
+      actions: [
+        { color: "bg-emerald-500", icon: "💡", text: "turn LED ON for 0.5s" },
+        { color: "bg-slate-600", icon: "🌑", text: "turn LED OFF for 0.5s" },
+      ],
+    },
+    kidExplainer: "Blinking an LED is the very first program every robot engineer writes! Think of Arduino like a tiny chef reading a recipe: setup() gets the kitchen ready ONCE, and loop() repeats the recipe FOREVER—turn pin D8 ON, wait half a second, turn it OFF, wait, repeat!",
+  },
+
+  // Arduino Coding #2: Button-Controlled LED (If / Else Logic)
+  {
+    id: "arduino-button-lamp",
+    name: "Arduino Coding #2: Button If/Else",
+    subtitle: "Teach your Arduino to make decisions! Press a button and watch if/else code turn your LED ON instantly.",
+    category: "kids",
+    difficulty: "Beginner",
+    durationMin: 12,
+    tags: ["Arduino C++", "If/Else", "Button"],
+    components: [
+      { id: "uno1", kind: "arduino_uno", label: "Arduino Uno", x: 105, y: 195, schX: 110, schY: 185, value: 5.0, unit: "V", pins: ["5V", "3V3", "A0", "GND", "PWM", "D8", "SDA", "SCL"], params: { pwmDuty: 50, pwmFreqHz: 980 } },
+      { id: "btn1", kind: "button", label: "Magic Button", x: 279, y: 115, schX: 280, schY: 100, value: 0, unit: "Ω", pins: ["A", "B"], params: { pressed: false } },
+      { id: "r1", kind: "resistor", label: "R1 (220Ω)", x: 319, y: 205, schX: 300, schY: 210, value: 220, unit: "Ω", pins: ["A", "B"] },
+      { id: "led1", kind: "led", label: "Lamp LED", x: 439, y: 205, schX: 430, schY: 210, value: 2.0, unit: "V", pins: ["+", "-"], params: { ledColor: "amber", forwardV: 2.0 } },
+    ],
+    wires: [
+      { id: "bl_1", fromComp: "uno1", fromPin: "5V", toComp: "btn1", toPin: "A", color: "#ef4444" },
+      { id: "bl_2", fromComp: "btn1", fromPin: "B", toComp: "uno1", toPin: "A0", color: "#a855f7" },
+      { id: "bl_3", fromComp: "uno1", fromPin: "D8", toComp: "r1", toPin: "A", color: "#f59e0b" },
+      { id: "bl_4", fromComp: "r1", fromPin: "B", toComp: "led1", toPin: "+", color: "#22d3ee" },
+      { id: "bl_5", fromComp: "led1", fromPin: "-", toComp: "uno1", toPin: "GND", color: "#3b82f6" },
+    ],
+    firmwareCpp: `// Arduino Coding #2: Making Decisions with if / else!\nvoid setup() {\n  pinMode(A0, INPUT);   // Listen to the button\n  pinMode(8, OUTPUT);   // Control the LED\n}\n\nvoid loop() {\n  if (digitalRead(A0) == HIGH) {\n    digitalWrite(8, HIGH); // Button pressed -> LED ON!\n  } else {\n    digitalWrite(8, LOW);  // Released -> LED OFF!\n  }\n}`,
+    firmwarePython: `# MicroPython if / else decision\nfrom machine import Pin\nbutton = Pin(0, Pin.IN)\nled = Pin(8, Pin.OUT)\n\nwhile True:\n    if button.value() == 1:\n        led.value(1)  # ON!\n    else:\n        led.value(0)  # OFF!`,
+    blocks: {
+      trigger: "forever (inside Arduino loop)",
+      condition: "if [Magic Button] is pressed",
+      actions: [
+        { color: "bg-amber-500", icon: "✨", text: "turn Lamp LED ON!" },
+        { color: "bg-slate-600", icon: "🛑", text: "else keep LED OFF" },
+      ],
+    },
+    kidExplainer: "How do smart gadgets know when you press a button? They ask a question called an IF statement! 'IF the button is pressed, turn the light ON. ELSE, keep it OFF!' Every video game, elevator, and robot uses if/else decisions just like this!",
+  },
+
+  // Arduino Coding #3: Breathing LED with PWM (analogWrite)
+  {
+    id: "arduino-pwm-dimmer",
+    name: "Arduino Coding #3: Breathing LED (PWM)",
+    subtitle: "Use a for-loop and analogWrite() to fade an LED smoothly bright and dim like a sleeping robot!",
+    category: "kids",
+    difficulty: "Beginner",
+    durationMin: 15,
+    tags: ["Arduino C++", "PWM", "For Loop"],
+    components: [
+      { id: "uno1", kind: "arduino_uno", label: "Arduino Uno", x: 105, y: 195, schX: 110, schY: 185, value: 5.0, unit: "V", pins: ["5V", "3V3", "A0", "GND", "PWM", "D8", "SDA", "SCL"], params: { pwmDuty: 60, pwmFreqHz: 980 } },
+      { id: "r1", kind: "resistor", label: "R1 (220Ω)", x: 319, y: 148, schX: 300, schY: 160, value: 220, unit: "Ω", pins: ["A", "B"] },
+      { id: "led1", kind: "led", label: "Fade LED", x: 439, y: 148, schX: 430, schY: 160, value: 2.0, unit: "V", pins: ["+", "-"], params: { ledColor: "cyan", forwardV: 2.0 } },
+    ],
+    wires: [
+      { id: "pw_1", fromComp: "uno1", fromPin: "PWM", toComp: "r1", toPin: "A", color: "#22d3ee" },
+      { id: "pw_2", fromComp: "r1", fromPin: "B", toComp: "led1", toPin: "+", color: "#10b981" },
+      { id: "pw_3", fromComp: "led1", fromPin: "-", toComp: "uno1", toPin: "GND", color: "#3b82f6" },
+    ],
+    firmwareCpp: `// Arduino Coding #3: Smooth Breathing LED with PWM!\n// analogWrite(pin, 0..255) blinks super fast to dim the LED.\nvoid setup() {\n  pinMode(9, OUTPUT); // PWM pin!\n}\n\nvoid loop() {\n  // Fade UP (0 = dark, 255 = full bright)\n  for (int b = 0; b <= 255; b += 5) {\n    analogWrite(9, b);\n    delay(20);\n  }\n  // Fade DOWN\n  for (int b = 255; b >= 0; b -= 5) {\n    analogWrite(9, b);\n    delay(20);\n  }\n}`,
+    firmwarePython: `# MicroPython PWM Breathing LED\nimport time\nfrom machine import Pin, PWM\n\nled = PWM(Pin(9), freq=1000)\nwhile True:\n    for duty in range(0, 65535, 1024):\n        led.duty_u16(duty)\n        time.sleep(0.02)`,
+    blocks: {
+      trigger: "forever (inside Arduino loop)",
+      condition: "count brightness from 0 → 255 → 0",
+      actions: [
+        { color: "bg-cyan-500", icon: "🌬️", text: "analogWrite(PWM) fades LED smoothly!" },
+      ],
+    },
+    kidExplainer: "Arduino pins can only be ON (5V) or OFF (0V)—so how do they dim an LED? With a magic trick called PWM! They flicker the LED ON and OFF hundreds of times per second so fast your eyes blend it into a smooth glow. Try moving the PWM slider on the Arduino!",
+  },
+
   // 0. Optional Dedicated Lesson: How to Use a Breadboard
   {
     id: "breadboard-basics-quest",
@@ -795,6 +893,9 @@ export const EXTRA_ACADEMY_PRESETS: CircuitProject[] = [
 ];
 
 export const EXTRA_ACADEMY_GALLERY_CARDS = [
+  { id: "arduino-blink-led", title: "Arduino Coding #1: Blink an LED", difficulty: "Starter", time: "10 min", hardware: "Arduino Uno + Resistor + LED + C++ Code", emoji: "🤖", accent: "from-sky-500/20 to-cyan-500/20 border-sky-400/40", presetId: "arduino-blink-led" },
+  { id: "arduino-button-lamp", title: "Arduino Coding #2: Button If/Else", difficulty: "Beginner", time: "12 min", hardware: "Arduino Uno + Button + LED + If/Else", emoji: "🔘", accent: "from-amber-500/20 to-sky-500/20 border-amber-400/40", presetId: "arduino-button-lamp" },
+  { id: "arduino-pwm-dimmer", title: "Arduino Coding #3: Breathing LED (PWM)", difficulty: "Beginner", time: "15 min", hardware: "Arduino Uno + PWM Pin + For Loop", emoji: "🌬️", accent: "from-cyan-500/20 to-indigo-500/20 border-cyan-400/40", presetId: "arduino-pwm-dimmer" },
   { id: "van-cargo-door-alarm", title: "Van Cargo Door Warning + Alarm", difficulty: "Advanced", time: "30 min", hardware: "12V Battery + Fuse Box + Relay + Timer + Door Magnet", emoji: "🚐", accent: "from-rose-500/20 to-amber-500/20 border-rose-400/40", presetId: "van-cargo-door-alarm" },
   { id: "breadboard-basics-quest", title: "How to Use a Breadboard", difficulty: "Starter", time: "8 min", hardware: "9V Battery + Breadboard Rails + LED", emoji: "🧰", accent: "from-cyan-500/20 to-emerald-500/20 border-cyan-400/40", presetId: "breadboard-basics-quest" },
   { id: "solar-sunbeam-lamp", title: "Solar Sunbeam Garden Light", difficulty: "Starter", time: "10 min", hardware: "Solar Panel 5V + Resistor + LED", emoji: "☀️", accent: "from-yellow-400/25 to-amber-500/20 border-amber-400/40", presetId: "solar-sunbeam-lamp" },
@@ -815,6 +916,132 @@ export const EXTRA_ACADEMY_GALLERY_CARDS = [
 ];
 
 export const EXTRA_ACADEMY_CURRICULUM: Record<string, AcademyBuildStep[]> = {
+  "arduino-blink-led": [
+    {
+      id: "ab-1",
+      title: "1. Place the Arduino Uno Brain & LED Parts",
+      why: "Arduino Uno is a tiny computer! We'll add a 220Ω resistor (to protect the LED from too much current) and a green LED to blink.",
+      howTo: "Add Arduino Uno, R1 (220Ω), and Blink LED from Course Parts below.",
+      neededKinds: ["arduino_uno", "resistor", "led"],
+      blueprintCompIds: ["uno1", "r1", "led1"],
+      blueprintWireIds: [],
+      check: (ctx) =>
+        countKind(ctx, "arduino_uno") >= 1 &&
+        countKind(ctx, "resistor") >= 1 &&
+        countKind(ctx, "led") >= 1,
+    },
+    {
+      id: "ab-2",
+      title: "2. Wire Pin D8 → Resistor → LED → GND",
+      why: "Our code sends electricity out of pin D8! It flows through the resistor to slow down, lights the LED, and returns to GND to finish the loop.",
+      howTo: "Connect Arduino D8 → R1 (A), R1 (B) → LED (+), and LED (−) → Arduino GND.",
+      neededKinds: [],
+      blueprintCompIds: [],
+      blueprintWireIds: ["ab_1", "ab_2", "ab_3"],
+      check: (ctx) =>
+        hasKindWired(ctx, "arduino_uno", 2) &&
+        hasKindWired(ctx, "led", 2) &&
+        ctx.isSimulating,
+    },
+    {
+      id: "ab-3",
+      title: "3. Read Your First Arduino Code! (setup & loop)",
+      why: "Scroll down to the Interactive Code Lab and click 🤖 Arduino C++! Notice setup() configures pin 8 ONCE, and loop() flips it HIGH (ON) and LOW (OFF) with delay(500) forever!",
+      howTo: "Open the 🤖 Arduino C++ tab below and trace each line from top to bottom!",
+      neededKinds: [],
+      blueprintCompIds: [],
+      blueprintWireIds: [],
+      check: (ctx) =>
+        hasKindWired(ctx, "arduino_uno", 2) &&
+        ctx.isSimulating &&
+        hasLitKind(ctx, "led", 0.1),
+    },
+  ],
+
+  "arduino-button-lamp": [
+    {
+      id: "bl-1",
+      title: "1. Add Arduino Uno, Magic Button, Resistor & LED",
+      why: "To make decisions, Arduino needs an INPUT (the Magic Button) and an OUTPUT (the amber Lamp LED).",
+      howTo: "Place all 4 parts from Course Parts below!",
+      neededKinds: ["arduino_uno", "button", "resistor", "led"],
+      blueprintCompIds: ["uno1", "btn1", "r1", "led1"],
+      blueprintWireIds: [],
+      check: (ctx) =>
+        countKind(ctx, "arduino_uno") >= 1 &&
+        countKind(ctx, "button") >= 1 &&
+        countKind(ctx, "led") >= 1,
+    },
+    {
+      id: "bl-2",
+      title: "2. Wire Button (5V → A0) & LED (D8 → GND)",
+      why: "When you press the button, 5V rushes into pin A0 so Arduino knows it's pressed! Then our code turns D8 ON to light the LED.",
+      howTo: "Wire 5V → Button (A), Button (B) → A0, then D8 → R1 → LED (+) → GND.",
+      neededKinds: [],
+      blueprintCompIds: [],
+      blueprintWireIds: ["bl_1", "bl_2", "bl_3", "bl_4", "bl_5"],
+      check: (ctx) =>
+        hasKindWired(ctx, "arduino_uno", 3) &&
+        hasKindWired(ctx, "button", 2) &&
+        ctx.isSimulating,
+    },
+    {
+      id: "bl-3",
+      title: "3. Press the Button & Read the if / else Code!",
+      why: "Open the 🤖 Arduino C++ tab below to see if (digitalRead(A0) == HIGH) in action! Press or double-click the button to test both branches.",
+      howTo: "Double-click the Magic Button while the simulation is running!",
+      neededKinds: [],
+      blueprintCompIds: [],
+      blueprintWireIds: [],
+      check: (ctx) =>
+        hasKindWired(ctx, "arduino_uno", 3) &&
+        ctx.isSimulating &&
+        ctx.components.some((c) => c.kind === "button" && c.params?.pressed),
+    },
+  ],
+
+  "arduino-pwm-dimmer": [
+    {
+      id: "pw-1",
+      title: "1. Place Arduino Uno, Resistor & Cyan Fade LED",
+      why: "We'll use the special PWM pin to flicker the LED so fast your eyes see a smooth, glowing fade!",
+      howTo: "Place Arduino Uno, R1 (220Ω), and Fade LED from Course Parts below.",
+      neededKinds: ["arduino_uno", "resistor", "led"],
+      blueprintCompIds: ["uno1", "r1", "led1"],
+      blueprintWireIds: [],
+      check: (ctx) =>
+        countKind(ctx, "arduino_uno") >= 1 &&
+        countKind(ctx, "resistor") >= 1 &&
+        countKind(ctx, "led") >= 1,
+    },
+    {
+      id: "pw-2",
+      title: "2. Wire PWM Pin → Resistor → LED → GND",
+      why: "Normal digital pins are only ON or OFF. The PWM pin lets analogWrite(0..255) control brightness smoothly!",
+      howTo: "Connect Arduino PWM → R1 (A), R1 (B) → LED (+), and LED (−) → Arduino GND.",
+      neededKinds: [],
+      blueprintCompIds: [],
+      blueprintWireIds: ["pw_1", "pw_2", "pw_3"],
+      check: (ctx) =>
+        hasKindWired(ctx, "arduino_uno", 2) &&
+        hasKindWired(ctx, "led", 2) &&
+        ctx.isSimulating,
+    },
+    {
+      id: "pw-3",
+      title: "3. Read the for-loop Code & Adjust PWM Brightness!",
+      why: "Check the 🤖 Arduino C++ tab below! Two for-loops count brightness up from 0 to 255 and back down to 0 so the LED breathes smoothly.",
+      howTo: "Click Arduino Uno and slide its PWM duty slider to watch the LED dim and brighten live!",
+      neededKinds: [],
+      blueprintCompIds: [],
+      blueprintWireIds: [],
+      check: (ctx) =>
+        hasKindWired(ctx, "arduino_uno", 2) &&
+        ctx.isSimulating &&
+        hasLitKind(ctx, "led", 0.1),
+    },
+  ],
+
   "van-cargo-door-alarm": [
     {
       id: "vc-1",

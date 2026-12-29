@@ -134,6 +134,22 @@ const BASE_ACADEMY_CURRICULUM: Record<string, AcademyBuildStep[]> = {
         ctx.isSimulating &&
         hasLitLed(ctx),
     },
+    {
+      id: "tl-5",
+      title: "5. Read the Arduino Traffic Light Code! 💻",
+      why: "Wires connect the lights, and Arduino CODE is the brain! Inside loop(), the Arduino turns Red ON while waiting (delay), switches to Green, then Yellow—repeating forever just like a real street corner!",
+      howTo:
+        "Scroll down to the Interactive Code Lab and click the 🤖 Arduino C++ tab to read setup() and loop(). (Try switching to the Schematic & Code view later to edit the code yourself!)",
+      neededKinds: [],
+      blueprintCompIds: [],
+      blueprintWireIds: [],
+      check: (ctx) =>
+        hasPowerWired(ctx) &&
+        hasMcuWired(ctx, 2) &&
+        countKind(ctx, "led") >= 3 &&
+        ctx.isSimulating &&
+        hasLitLed(ctx),
+    },
   ],
 
   "laser-tripwire-quest": [

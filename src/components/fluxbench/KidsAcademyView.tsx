@@ -203,7 +203,7 @@ export function KidsAcademyView({
   const [subView, setSubView] = useState<"hub" | "quest">("hub");
   const [filter, setFilter] = useState<string>("All");
   const [showTutorialVideo, setShowTutorialVideo] = useState(true);
-  const [codeTab, setCodeTab] = useState<"blocks" | "python">("blocks");
+  const [codeTab, setCodeTab] = useState<"blocks" | "arduino" | "python">("blocks");
   const [trayTab, setTrayTab] = useState<"course" | "all">("course");
   const [traySearch, setTraySearch] = useState("");
   const [showGhosts, setShowGhosts] = useState(true);
@@ -1590,10 +1590,10 @@ export function KidsAcademyView({
             </div>
           )}
 
-          {/* Interactive Visual Blocks ⇄ Real Python Drawer */}
+          {/* Interactive Code Lab: Visual Blocks ⇄ Arduino C++ ⇄ MicroPython */}
           <div className="rounded-2xl bg-white border border-slate-200 p-4 space-y-3 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-bold text-sm">Interactive Code Blocks ⇄ Real Python</span>
+              <span className="font-bold text-sm">💻 Interactive Code Lab: Blocks ⇄ Arduino C++ ⇄ Python</span>
               <div className="inline-flex rounded-xl bg-slate-100 p-0.5 text-xs">
                 <button
                   onClick={() => setCodeTab("blocks")}
@@ -1602,6 +1602,14 @@ export function KidsAcademyView({
                   }`}
                 >
                   🧩 Visual Blocks
+                </button>
+                <button
+                  onClick={() => setCodeTab("arduino")}
+                  className={`px-3 py-1 rounded-lg font-semibold cursor-pointer ${
+                    codeTab === "arduino" ? "bg-sky-600 text-white" : "text-slate-600"
+                  }`}
+                >
+                  🤖 Arduino C++
                 </button>
                 <button
                   onClick={() => setCodeTab("python")}
@@ -1646,10 +1654,31 @@ export function KidsAcademyView({
                   </div>
                 </div>
               </div>
+            ) : codeTab === "arduino" ? (
+              <div className="space-y-2">
+                <div className="rounded-xl bg-sky-50 border border-sky-200 px-3 py-2 text-[11px] text-slate-700 leading-relaxed">
+                  <span className="font-bold text-sky-700">🤖 Quick Arduino Cheat Sheet:</span>{" "}
+                  <code className="px-1 rounded bg-white border border-sky-200 font-mono text-sky-800">setup()</code> runs{" "}
+                  <strong>once</strong> when power turns on (to tell pins if they&apos;re inputs or outputs).{" "}
+                  <code className="px-1 rounded bg-white border border-sky-200 font-mono text-sky-800">loop()</code> repeats{" "}
+                  <strong>forever</strong> like a heartbeat!{" "}
+                  <code className="px-1 rounded bg-white border border-sky-200 font-mono text-sky-800">delay(500)</code> waits half a second.
+                </div>
+                <pre className="rounded-xl bg-slate-900 text-emerald-300 p-3 text-xs font-mono overflow-x-auto leading-relaxed">
+                  {activeProject.firmwareCpp}
+                </pre>
+              </div>
             ) : (
-              <pre className="rounded-xl bg-slate-900 text-cyan-300 p-3 text-xs font-mono overflow-x-auto leading-relaxed">
-                {dynamicPython}
-              </pre>
+              <div className="space-y-2">
+                <div className="rounded-xl bg-teal-50 border border-teal-200 px-3 py-2 text-[11px] text-slate-700 leading-relaxed">
+                  <span className="font-bold text-teal-700">🐍 Quick Python Cheat Sheet:</span>{" "}
+                  <code className="px-1 rounded bg-white border border-teal-200 font-mono text-teal-800">while True:</code> repeats{" "}
+                  <strong>forever</strong> just like Arduino&apos;s <code className="font-mono">loop()</code>!
+                </div>
+                <pre className="rounded-xl bg-slate-900 text-cyan-300 p-3 text-xs font-mono overflow-x-auto leading-relaxed">
+                  {dynamicPython}
+                </pre>
+              </div>
             )}
           </div>
         </section>
