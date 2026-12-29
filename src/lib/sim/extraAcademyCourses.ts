@@ -86,51 +86,49 @@ export const EXTRA_ACADEMY_PRESETS: CircuitProject[] = [
   {
     id: "van-cargo-door-alarm",
     name: "Van Cargo Door Warning + Alarm",
-    subtitle: "Exact 12V negative-ground schematic: dual isolated reed contacts, ignition-inhibited K1 SPDT relay & 60s one-shot timer T1.",
+    subtitle: "Exact 12V automotive layout using a real 4-way Fuse Box (F1 1A, F2 3A, F3 5A + GND bus), dual isolated reed contacts, K1 SPDT relay & 60s timer T1.",
     category: "kids",
     difficulty: "Pro",
     durationMin: 30,
-    tags: ["12V Automotive", "Relay 30/87a", "One-Shot Timer", "Dual Reed"],
+    tags: ["12V Automotive", "Fuse Box", "Relay 30/87a", "One-Shot Timer"],
     components: [
-      { id: "bat_van", kind: "battery_car", label: "BATT 12.6V (75Ah)", x: 68, y: 205, schX: 60, schY: 185, value: 12.6, unit: "V", pins: ["+", "-"], params: { capacityMah: 75000, internalEsr: 0.015 } },
-      { id: "ign_sw", kind: "ignition_switch", label: "IGN RUN/START", x: 180, y: 92, schX: 160, schY: 85, value: 12, unit: "V", pins: ["BAT", "ACC", "RUN", "START"], params: { ignitionPos: "OFF" } },
-      { id: "f1", kind: "blade_fuse", label: "F1 (1A)", x: 295, y: 80, schX: 280, schY: 85, value: 1, unit: "A", pins: ["IN", "OUT"], params: { fuseBlown: false } },
-      { id: "l1", kind: "led_12v", label: "L1 Red 12V LED", x: 405, y: 80, schX: 400, schY: 140, value: 12, unit: "V", pins: ["+", "-"], params: { ledColor: "rose" } },
-      { id: "f2", kind: "blade_fuse", label: "F2 (3A)", x: 215, y: 175, schX: 200, schY: 185, value: 3, unit: "A", pins: ["IN", "OUT"], params: { fuseBlown: false } },
-      { id: "s1", kind: "switch", label: "S1 ARM (Hidden)", x: 325, y: 175, schX: 310, schY: 185, value: 0, unit: "Ω", pins: ["A", "B"], params: { closed: true } },
-      { id: "k1", kind: "relay_12v_spdt", label: "K1 SPDT", x: 455, y: 175, schX: 450, schY: 185, value: 12, unit: "V", pins: ["86", "85", "30", "87a", "87"], params: { weldedContact: false, coilSuppressed: true } },
-      { id: "t1", kind: "oneshot_timer", label: "T1 60s One-Shot", x: 585, y: 195, schX: 590, schY: 220, value: 60, unit: "s", pins: ["V+", "GND", "TRIG", "COM", "NO"], params: { standbyMa: 5, delaySec: 60, pulseActive: false, heldLockout: false, manualTrigger: true } },
-      { id: "door1", kind: "dual_door_sensor", label: "Door Reed A+B", x: 325, y: 278, schX: 310, schY: 285, value: 0, unit: "Ω", pins: ["A1", "A2", "B1", "B2"], params: { doorOpen: false } },
-      { id: "siren1", kind: "car_horn", label: "12V Siren (≤2A)", x: 705, y: 195, schX: 720, schY: 220, value: 12, unit: "V", pins: ["+", "-"] },
-      { id: "gnd1", kind: "ground", label: "CHASSIS GND", x: 455, y: 315, schX: 450, schY: 330, value: 0, unit: "V", pins: ["GND"] },
+      { id: "bat_van", kind: "battery_car", label: "BATT 12.6V (75Ah)", x: 68, y: 200, schX: 60, schY: 185, value: 12.6, unit: "V", pins: ["+", "-"], params: { capacityMah: 75000, internalEsr: 0.015 } },
+      { id: "ign_sw", kind: "ignition_switch", label: "IGN RUN/START", x: 165, y: 105, schX: 160, schY: 85, value: 12, unit: "V", pins: ["BAT", "ACC", "RUN", "START"], params: { ignitionPos: "OFF" } },
+      { id: "l1", kind: "led_12v", label: "L1 Red 12V LED", x: 165, y: 190, schX: 400, schY: 140, value: 12, unit: "V", pins: ["+", "-"], params: { ledColor: "rose" } },
+      { id: "s1", kind: "switch", label: "S1 ARM (Hidden)", x: 165, y: 265, schX: 310, schY: 185, value: 0, unit: "Ω", pins: ["A", "B"], params: { closed: true } },
+      { id: "fbox", kind: "fuse_box", label: "Fuse Box (F1–F3)", x: 305, y: 175, schX: 250, schY: 160, value: 12, unit: "V", pins: ["BATT+", "IGN+", "F1", "F2", "F3", "GND"], params: { fuseBlown: false } },
+      { id: "k1", kind: "relay_12v_spdt", label: "K1 SPDT", x: 465, y: 165, schX: 450, schY: 185, value: 12, unit: "V", pins: ["86", "85", "30", "87a", "87"], params: { weldedContact: false, coilSuppressed: true } },
+      { id: "t1", kind: "oneshot_timer", label: "T1 60s One-Shot", x: 495, y: 265, schX: 590, schY: 220, value: 60, unit: "s", pins: ["V+", "GND", "TRIG", "COM", "NO"], params: { standbyMa: 5, delaySec: 60, pulseActive: false, heldLockout: false, manualTrigger: true } },
+      { id: "siren1", kind: "car_horn", label: "12V Siren (≤2A)", x: 635, y: 255, schX: 720, schY: 220, value: 12, unit: "V", pins: ["+", "-"] },
+      { id: "door1", kind: "dual_door_sensor", label: "Door Reed A+B", x: 705, y: 175, schX: 310, schY: 285, value: 0, unit: "Ω", pins: ["A1", "A2", "B1", "B2"], params: { doorOpen: false } },
     ],
     wires: [
-      // Battery negative to chassis ground
-      { id: "vc_g0", fromComp: "bat_van", fromPin: "-", toComp: "gnd1", toPin: "GND", color: "#3b82f6" },
-      // Ignition RUN/START branch: BAT -> IGN -> F1 (1A) -> L1+ & K1-86
+      // Battery feeds Fuse Box BATT+ & GND Bus, plus Ignition BAT
+      { id: "vc_g0", fromComp: "bat_van", fromPin: "-", toComp: "fbox", toPin: "GND", color: "#3b82f6" },
+      { id: "vc_b1", fromComp: "bat_van", fromPin: "+", toComp: "fbox", toPin: "BATT+", color: "#ef4444" },
       { id: "vc_i1", fromComp: "bat_van", fromPin: "+", toComp: "ign_sw", toPin: "BAT", color: "#ef4444" },
-      { id: "vc_i2", fromComp: "ign_sw", fromPin: "RUN", toComp: "f1", toPin: "IN", color: "#f59e0b" },
-      { id: "vc_i3", fromComp: "f1", fromPin: "OUT", toComp: "l1", toPin: "+", color: "#f59e0b" },
-      { id: "vc_i4", fromComp: "f1", fromPin: "OUT", toComp: "k1", toPin: "86", color: "#f59e0b" },
-      // L1- -> Contact A (door1) -> GND A
+      // Ignition RUN/START -> Fuse Box IGN+ -> F1 (1A) -> L1+ & K1-86
+      { id: "vc_i2", fromComp: "ign_sw", fromPin: "RUN", toComp: "fbox", toPin: "IGN+", color: "#f59e0b" },
+      { id: "vc_i3", fromComp: "fbox", fromPin: "F1", toComp: "l1", toPin: "+", color: "#f59e0b" },
+      { id: "vc_i4", fromComp: "fbox", fromPin: "F1", toComp: "k1", toPin: "86", color: "#f59e0b" },
+      // L1- -> Contact A (door1) -> Fuse Box GND Bus
       { id: "vc_la", fromComp: "l1", fromPin: "-", toComp: "door1", toPin: "A1", color: "#38bdf8" },
-      { id: "vc_ga", fromComp: "door1", fromPin: "A2", toComp: "gnd1", toPin: "GND", color: "#3b82f6" },
-      // K1-85 -> GND
-      { id: "vc_k85", fromComp: "k1", fromPin: "85", toComp: "gnd1", toPin: "GND", color: "#3b82f6" },
-      // Constant +12V Armed Branch: BATT -> F2 (3A) -> S1 -> K1-30
-      { id: "vc_a1", fromComp: "bat_van", fromPin: "+", toComp: "f2", toPin: "IN", color: "#ef4444" },
-      { id: "vc_a2", fromComp: "f2", fromPin: "OUT", toComp: "s1", toPin: "A", color: "#ef4444" },
+      { id: "vc_ga", fromComp: "door1", fromPin: "A2", toComp: "fbox", toPin: "GND", color: "#3b82f6" },
+      // K1-85 -> Fuse Box GND Bus
+      { id: "vc_k85", fromComp: "k1", fromPin: "85", toComp: "fbox", toPin: "GND", color: "#3b82f6" },
+      // Constant +12V Armed Branch: Fuse Box F2 (3A) -> S1 -> K1-30
+      { id: "vc_a2", fromComp: "fbox", fromPin: "F2", toComp: "s1", toPin: "A", color: "#ef4444" },
       { id: "vc_a3", fromComp: "s1", fromPin: "B", toComp: "k1", toPin: "30", color: "#ef4444" },
       // K1-87a (NC) -> T1 V+ & T1 COM (87 unused!)
       { id: "vc_t1", fromComp: "k1", fromPin: "87a", toComp: "t1", toPin: "V+", color: "#22d3ee" },
       { id: "vc_t2", fromComp: "k1", fromPin: "87a", toComp: "t1", toPin: "COM", color: "#22d3ee" },
-      { id: "vc_tg", fromComp: "t1", fromPin: "GND", toComp: "gnd1", toPin: "GND", color: "#3b82f6" },
-      // T1 TRIG -> Contact B (isolated!) -> GND B
+      { id: "vc_tg", fromComp: "t1", fromPin: "GND", toComp: "fbox", toPin: "GND", color: "#3b82f6" },
+      // T1 TRIG -> Contact B (isolated!) -> Fuse Box GND Bus
       { id: "vc_tb", fromComp: "t1", fromPin: "TRIG", toComp: "door1", toPin: "B1", color: "#a855f7" },
-      { id: "vc_gb", fromComp: "door1", fromPin: "B2", toComp: "gnd1", toPin: "GND", color: "#3b82f6" },
-      // T1 NO -> Siren+ -> GND
+      { id: "vc_gb", fromComp: "door1", fromPin: "B2", toComp: "fbox", toPin: "GND", color: "#3b82f6" },
+      // T1 NO -> Siren+ -> Fuse Box GND Bus
       { id: "vc_s1", fromComp: "t1", fromPin: "NO", toComp: "siren1", toPin: "+", color: "#10b981" },
-      { id: "vc_s2", fromComp: "siren1", fromPin: "-", toComp: "gnd1", toPin: "GND", color: "#3b82f6" },
+      { id: "vc_s2", fromComp: "siren1", fromPin: "-", toComp: "fbox", toPin: "GND", color: "#3b82f6" },
     ],
     // Top-view GMC Cube Van outline (hood, cab, cargo box, side mirrors & rear roll-up door)
     drawings: [
@@ -224,9 +222,9 @@ export const EXTRA_ACADEMY_PRESETS: CircuitProject[] = [
     labels: [
       { id: "lbl_hood", x: 64, y: 56, text: "HOOD / ENGINE", color: "#0284c7", size: 10, bold: true },
       { id: "lbl_cab", x: 168, y: 36, text: "CABIN (DASH)", color: "#0369a1", size: 10.5, bold: true },
-      { id: "lbl_box", x: 350, y: 28, text: "CUBE VAN CARGO BOX (TOP VIEW)", color: "#334155", size: 11.5, bold: true },
+      { id: "lbl_fbox", x: 305, y: 358, text: "FUSE PANEL & GND BUS", color: "#6d28d9", size: 9.5, bold: true },
+      { id: "lbl_box", x: 430, y: 28, text: "CUBE VAN CARGO BOX (TOP VIEW)", color: "#334155", size: 11.5, bold: true },
       { id: "lbl_door", x: 716, y: 358, text: "REAR ROLL-UP DOOR", color: "#e11d48", size: 10, bold: true },
-      { id: "lbl_gnd", x: 455, y: 362, text: "COMMON CHASSIS GROUND", color: "#2563eb", size: 9.5, bold: true },
     ],
     firmwareCpp: `// Pure Hardwired 12V Automotive Safety Logic (No MCU Needed!)\n// Ignition OFF + S1 ON + Door Open -> T1 fires one 60s siren pulse.\n// Ignition RUN or START -> K1 energizes, opening 30-87a (kills T1 & siren) and lighting L1 if door open!`,
     firmwarePython: `# Bench Qualification Truth Table:\n# RUN/START + Door Open -> L1 ON, Siren OFF (T1 unpowered)\n# OFF + S1 ON + Door Open -> One 60s siren pulse, then lockout if held >90s`,
@@ -820,26 +818,27 @@ export const EXTRA_ACADEMY_CURRICULUM: Record<string, AcademyBuildStep[]> = {
   "van-cargo-door-alarm": [
     {
       id: "vc-1",
-      title: "1. Build the Ignition RUN/START Warning Branch (F1 1A → L1 & K1-86)",
-      why: "F1 protects the ignition branch (1A). In RUN/START, K1 energizes to open 30–87a (silencing the siren!) and powers L1 when Contact A closes on an open door.",
-      howTo: "Add the 7 parts below, then follow the exact pin-to-pin wiring list shown right below this step! Every pin dot on the board is labeled.",
-      neededKinds: ["battery_car", "ignition_switch", "blade_fuse", "led_12v", "relay_12v_spdt", "dual_door_sensor", "ground"],
-      blueprintCompIds: ["bat_van", "ign_sw", "f1", "l1", "k1", "door1", "gnd1"],
-      blueprintWireIds: ["vc_g0", "vc_i1", "vc_i2", "vc_i3", "vc_i4", "vc_la", "vc_ga", "vc_k85"],
+      title: "1. Wire the Fuse Box & Ignition Warning Branch (F1 1A → L1 & K1-86)",
+      why: "Real vehicles route power and ground through one central Fuse Box! BATT+ feeds constant 12V (F2/F3), IGN+ feeds switched 12V (F1 1A), and every negative wire returns to the Fuse Box GND bus.",
+      howTo: "Add the 6 parts below, then follow the exact pin-to-pin wiring list right below this step! Every pin dot on the board is labeled.",
+      neededKinds: ["battery_car", "ignition_switch", "fuse_box", "led_12v", "relay_12v_spdt", "dual_door_sensor"],
+      blueprintCompIds: ["bat_van", "ign_sw", "fbox", "l1", "k1", "door1"],
+      blueprintWireIds: ["vc_g0", "vc_b1", "vc_i1", "vc_i2", "vc_i3", "vc_i4", "vc_la", "vc_ga", "vc_k85"],
       check: (ctx) =>
+        countKind(ctx, "fuse_box") >= 1 &&
         countKind(ctx, "relay_12v_spdt") >= 1 &&
         countKind(ctx, "ignition_switch") >= 1 &&
         countKind(ctx, "dual_door_sensor") >= 1 &&
-        ctx.wires.length >= 6,
+        ctx.wires.length >= 7,
     },
     {
       id: "vc-2",
       title: "2. Wire the Armed Constant +12V Branch (F2 3A → S1 → K1-30 → 87a → T1)",
-      why: "S1 hidden arm switch feeds K1-30. Only when Ignition is OFF (K1 released) does 30–87a power T1 V+ & COM. Keep pin 87 unused & insulated!",
-      howTo: "Place F2 (3A), S1 ARM switch, and T1 One-Shot Timer — wire F2 → S1 → K1-30, K1-87a → T1 V+ & COM, and T1 GND → GND.",
+      why: "F2 (3A) inside the Fuse Box feeds S1 hidden arm switch → K1-30. Only when Ignition is OFF (K1 released) does 30–87a power T1 V+ & COM. Keep pin 87 unused & insulated!",
+      howTo: "Place S1 ARM switch in the cabin and T1 One-Shot Timer in the cargo box — wire Fuse Box F2 → S1 → K1-30, K1-87a → T1 V+ & COM, and T1 GND → Fuse Box GND.",
       neededKinds: ["switch", "oneshot_timer"],
-      blueprintCompIds: ["f2", "s1", "t1"],
-      blueprintWireIds: ["vc_a1", "vc_a2", "vc_a3", "vc_t1", "vc_t2", "vc_tg"],
+      blueprintCompIds: ["s1", "t1"],
+      blueprintWireIds: ["vc_a2", "vc_a3", "vc_t1", "vc_t2", "vc_tg"],
       check: (ctx) =>
         countKind(ctx, "oneshot_timer") >= 1 &&
         countKind(ctx, "switch") >= 1 &&
@@ -847,9 +846,9 @@ export const EXTRA_ACADEMY_CURRICULUM: Record<string, AcademyBuildStep[]> = {
     },
     {
       id: "vc-3",
-      title: "3. Wire Isolated Contact B → T1 TRIG & T1 NO → 12V Siren",
-      why: "Keeping Contact B completely isolated from Contact A prevents back-feeding between the dash warning LED and the alarm trigger.",
-      howTo: "Add the 12V Siren, wire T1 TRIG → Contact B → GND, and T1 NO → Siren+ → GND. Run the Bench Test below!",
+      title: "3. Wire Rear Door Contact B → T1 TRIG & T1 NO → 12V Siren",
+      why: "Keeping Contact B at the rear roll-up door completely isolated from Contact A prevents back-feeding between the dash warning LED and the alarm trigger.",
+      howTo: "Add the 12V Siren, wire T1 TRIG → Contact B → Fuse Box GND, and T1 NO → Siren+ → Fuse Box GND. Run the Bench Test below!",
       neededKinds: ["car_horn"],
       blueprintCompIds: ["siren1"],
       blueprintWireIds: ["vc_tb", "vc_gb", "vc_s1", "vc_s2"],

@@ -1020,6 +1020,7 @@ export function BreadboardCanvas({
                   c.kind === "delay_timer" ||
                   c.kind === "dip_switch" ||
                   c.kind === "blade_fuse" ||
+                  c.kind === "fuse_box" ||
                   c.kind === "dual_door_sensor" ||
                   c.kind === "ignition_switch" ||
                   c.kind === "oneshot_timer" ||
@@ -1891,6 +1892,49 @@ export function BreadboardCanvas({
                   );
                 })()}
 
+              {c.kind === "fuse_box" &&
+                (() => {
+                  const blown = Boolean(c.params?.fuseBlown);
+                  const hasPower = (st?.litIntensity ?? 0) > 0;
+                  return (
+                    <g>
+                      <rect
+                        x="-58"
+                        y="-26"
+                        width="116"
+                        height="52"
+                        rx="8"
+                        fill="#0f172a"
+                        stroke={blown ? "#f87171" : hasPower ? "#38bdf8" : "#475569"}
+                        strokeWidth="2.2"
+                      />
+                      <text x="0" y="-15" textAnchor="middle" fill="#94a3b8" fontSize="6.8" fontWeight="800" fontFamily="monospace" letterSpacing="0.06em">
+                        12V FUSE BOX
+                      </text>
+                      {/* F1 1A (IGN+) */}
+                      <rect x="-48" y="-10" width="28" height="22" rx="4" fill={blown ? "#7f1d1d" : "#334155"} stroke={blown ? "#f87171" : "#cbd5e1"} strokeWidth="1.3" />
+                      <text x="-34" y="-1" textAnchor="middle" fill="#e2e8f0" fontSize="6.5" fontWeight="900" fontFamily="monospace">F1</text>
+                      <text x="-34" y="8" textAnchor="middle" fill="#fde047" fontSize="7" fontWeight="900" fontFamily="monospace">{blown ? "!" : "1A"}</text>
+                      {/* F2 3A (BATT+) */}
+                      <rect x="-14" y="-10" width="28" height="22" rx="4" fill={blown ? "#7f1d1d" : "#6d28d9"} stroke={blown ? "#f87171" : "#c4b5fd"} strokeWidth="1.3" />
+                      <text x="0" y="-1" textAnchor="middle" fill="#f5f3ff" fontSize="6.5" fontWeight="900" fontFamily="monospace">F2</text>
+                      <text x="0" y="8" textAnchor="middle" fill="#ffffff" fontSize="7" fontWeight="900" fontFamily="monospace">{blown ? "!" : "3A"}</text>
+                      {/* F3 5A (BATT+) */}
+                      <rect x="20" y="-10" width="28" height="22" rx="4" fill={blown ? "#7f1d1d" : "#b45309"} stroke={blown ? "#f87171" : "#fde68a"} strokeWidth="1.3" />
+                      <text x="34" y="-1" textAnchor="middle" fill="#fffbeb" fontSize="6.5" fontWeight="900" fontFamily="monospace">F3</text>
+                      <text x="34" y="8" textAnchor="middle" fill="#ffffff" fontSize="7" fontWeight="900" fontFamily="monospace">{blown ? "!" : "5A"}</text>
+                      {/* Pin lead stems down to dy=30 */}
+                      {[-50, -30, -10, 10, 30, 50].map((px, i) => (
+                        <line key={i} x1={px} y1="26" x2={px} y2="30" stroke={i === 0 ? "#ef4444" : i === 1 ? "#f59e0b" : i === 5 ? "#3b82f6" : "#94a3b8"} strokeWidth="2.5" />
+                      ))}
+                      {/* Ground Bus Strip label */}
+                      <text x="0" y="21" textAnchor="middle" fill={hasPower ? "#38bdf8" : "#64748b"} fontSize="5.8" fontWeight="800" fontFamily="monospace">
+                        B+ • IGN • F1(IGN) • F2/F3(B+) • GND BUS
+                      </text>
+                    </g>
+                  );
+                })()}
+
               {c.kind === "delay_timer" &&
                 (() => {
                   const energized = Boolean(st?.relayEnergized);
@@ -2193,6 +2237,7 @@ export function BreadboardCanvas({
               c.kind === "dual_door_sensor" ||
               c.kind === "ignition_switch" ||
               c.kind === "blade_fuse" ||
+              c.kind === "fuse_box" ||
               c.kind === "delay_timer" ||
               c.kind === "relay" ||
               c.kind === "buck_converter" ||

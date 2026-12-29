@@ -140,6 +140,19 @@ export function ComponentThumbnail({
         </g>
       )}
 
+      {kind === "fuse_box" && (
+        <g>
+          <rect x="-46" y="-22" width="92" height="44" rx="7" fill="#0f172a" stroke="#475569" strokeWidth="2" />
+          <rect x="-36" y="-13" width="20" height="18" rx="3" fill="#475569" stroke="#cbd5e1" strokeWidth="1.2" />
+          <text x="-26" y="-2" textAnchor="middle" fill="#ffffff" fontSize="6.5" fontWeight="900" fontFamily="monospace">F1</text>
+          <rect x="-10" y="-13" width="20" height="18" rx="3" fill="#7c3aed" stroke="#c4b5fd" strokeWidth="1.2" />
+          <text x="0" y="-2" textAnchor="middle" fill="#ffffff" fontSize="6.5" fontWeight="900" fontFamily="monospace">F2</text>
+          <rect x="16" y="-13" width="20" height="18" rx="3" fill="#d97706" stroke="#fde68a" strokeWidth="1.2" />
+          <text x="26" y="-2" textAnchor="middle" fill="#ffffff" fontSize="6.5" fontWeight="900" fontFamily="monospace">F3</text>
+          <text x="0" y="16" textAnchor="middle" fill="#94a3b8" fontSize="6.2" fontWeight="800" fontFamily="monospace">B+ • IGN • F1-3 • GND</text>
+        </g>
+      )}
+
       {kind === "ground" && (
         <g>
           <line x1="0" y1="-20" x2="0" y2="0" stroke="#94a3b8" strokeWidth="3" />

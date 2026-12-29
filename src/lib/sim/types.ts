@@ -68,6 +68,7 @@ export type ComponentKind =
   | "ignition_switch"
   | "led_12v"
   | "blade_fuse"
+  | "fuse_box"
   | "ground";
 
 export interface CircuitComponent {

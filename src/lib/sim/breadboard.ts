@@ -116,6 +116,8 @@ function getBasePinOffset(comp: CircuitComponent, pin: string): { dx: number; dy
     case "dual_door_sensor":
     case "ignition_switch":
       return { dx: -30 + idx * 20, dy: 26 };
+    case "fuse_box":
+      return { dx: -50 + idx * 20, dy: 30 };
     case "led_12v":
     case "blade_fuse":
       return { dx: idx === 0 ? -30 : 30, dy: 0 };

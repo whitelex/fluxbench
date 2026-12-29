@@ -457,6 +457,13 @@ export function runCircuitSimulation(
         const ratingA = Math.max(0.5, c.value || 3.0);
         const tripped = Boolean(c.params?.fuseBlown) || (iter > 0 && vDiff / 0.08 > ratingA);
         stampResistor(p0, p1, tripped ? 10_000_000 : 0.08);
+      } else if (c.kind === "fuse_box" && p0 && p1 && p2 && p3) {
+        // BATT+(p0), IGN+(p1), F1(p2 1A from IGN+), F2(p3 3A from BATT+), F3(p4 5A from BATT+), GND(p5)
+        const p4 = c.pins[4] ? ds.find(pinKey(c.id, c.pins[4])) : null;
+        const blown = Boolean(c.params?.fuseBlown);
+        stampResistor(p1, p2, blown ? 10_000_000 : 0.08);
+        stampResistor(p0, p3, blown ? 10_000_000 : 0.08);
+        if (p4) stampResistor(p0, p4, blown ? 10_000_000 : 0.08);
       } else if (c.kind === "led_12v" && p0 && p1) {
         // 12V panel indicator with internal current-limiting resistor (~600Ω)
         stampResistor(p0, p1, 600);
@@ -807,6 +814,12 @@ export function runCircuitSimulation(
           componentId: c.id,
         });
       }
+    } else if (c.kind === "fuse_box") {
+      const blown = Boolean(c.params?.fuseBlown);
+      const vBatt = Math.max(0, v0);
+      currentA = blown ? 0 : vBatt > 1 ? 0.01 : 0;
+      litIntensity = vBatt >= 8 ? 1 : 0;
+      stateLabel = blown ? "FUSE BLOWN" : "F1 1A • F2 3A • F3 5A";
     } else if (c.kind === "led_12v") {
       currentA = Math.max(0, v0 - v1) / 600;
       powerW = Math.max(0, v0 - v1) * currentA;

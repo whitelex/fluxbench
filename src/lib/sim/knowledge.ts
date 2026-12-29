@@ -577,6 +577,14 @@ export const COMPONENT_KNOWLEDGE: Record<ComponentKind, ComponentKnowledge> = {
     typicalSpec: "1A / 3A / 5A / 10A / 15A / 20A",
     guideChapter: "batteries",
   },
+  fuse_box: {
+    title: "Automotive Fuse Box / Distribution Block",
+    summary: "Combines constant BATT+ and switched IGN+ feeds with dedicated ATO branch fuses (F1 1A, F2 3A, F3 5A) and a shared chassis GND bus bar — just like a real vehicle fuse panel.",
+    howToUse: "Feed BATT+ from the battery (+), IGN+ from Ignition RUN, pull fused F1 (1A) for LED/relay coil, F2 (3A) for S1/siren, and tie grounds to GND.",
+    analogy: "The breaker panel in your house — splitting one main power feed into safe, individually protected branches.",
+    typicalSpec: "12 V • F1 1A (IGN) • F2 3A (CONST) • F3 5A • GND Bus",
+    guideChapter: "batteries",
+  },
   delay_timer: {
     title: "Timed Delay Relay Module",
     summary: "Adjustable countdown timer switch (0.5s–15s) supporting Delay-ON, Delay-OFF (dome light auto-shutoff), and Cycle Flasher (hazard blink) modes.",

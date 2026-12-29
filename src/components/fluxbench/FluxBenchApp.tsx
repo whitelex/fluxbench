@@ -101,6 +101,7 @@ const PALETTE_ITEMS: PaletteItem[] = [
   { kind: "battery_car", category: "Power", label: "12V Car Battery", defaultVal: 12.6, unit: "V", pins: ["+", "-"], badge: "12V 75Ah", params: { capacityMah: 75000, internalEsr: 0.015 } },
   { kind: "ignition_switch", category: "Power", label: "Ignition Switch", defaultVal: 12, unit: "V", pins: ["BAT", "ACC", "RUN", "START"], badge: "KEY SW", params: { ignitionPos: "OFF" } },
   { kind: "blade_fuse", category: "Power", label: "Blade Fuse (ATO)", defaultVal: 3, unit: "A", pins: ["IN", "OUT"], badge: "1–20A", params: { fuseBlown: false } },
+  { kind: "fuse_box", category: "Power", label: "Automotive Fuse Box", defaultVal: 12, unit: "V", pins: ["BATT+", "IGN+", "F1", "F2", "F3", "GND"], badge: "F1–F3", params: { fuseBlown: false } },
   { kind: "relay_12v_spdt", category: "Passives", label: "12V SPDT Relay", defaultVal: 12, unit: "V", pins: ["86", "85", "30", "87a", "87"], badge: "30/87a", params: { weldedContact: false, coilSuppressed: true } },
   { kind: "oneshot_timer", category: "Passives", label: "One-Shot Timer T1", defaultVal: 60, unit: "s", pins: ["V+", "GND", "TRIG", "COM", "NO"], badge: "1-SHOT", params: { standbyMa: 5, delaySec: 60, pulseActive: false, heldLockout: false, manualTrigger: false } },
   { kind: "dual_door_sensor", category: "Sensors", label: "Dual Door Sensor", defaultVal: 0, unit: "Ω", pins: ["A1", "A2", "B1", "B2"], badge: "REED A+B", params: { doorOpen: false } },
@@ -833,7 +834,7 @@ export function FluxBenchApp() {
           const nextPressed = !c.params?.pressed;
           return { ...c, params: { ...c.params, pressed: nextPressed } };
         }
-        if (c.kind === "fuse" || c.kind === "blade_fuse") {
+        if (c.kind === "fuse" || c.kind === "blade_fuse" || c.kind === "fuse_box") {
           flashToast(`${c.label}: Fuse Replaced (Intact)`);
           return { ...c, params: { ...c.params, fuseBlown: false } };
         }
