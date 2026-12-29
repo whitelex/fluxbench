@@ -94,7 +94,13 @@ const PALETTE_ITEMS: PaletteItem[] = [
   { kind: "battery_coin", category: "Power", label: "CR2032 Coin", defaultVal: 3.0, unit: "V", pins: ["+", "-"], badge: "3.0V", params: { capacityMah: 225, internalEsr: 15 } },
   { kind: "battery_lipo", category: "Power", label: "LiPo Pack", defaultVal: 3.7, unit: "V", pins: ["+", "-"], badge: "3.7V", params: { capacityMah: 2000, internalEsr: 0.09 } },
   { kind: "battery_9v", category: "Power", label: "9V Battery", defaultVal: 9.0, unit: "V", pins: ["+", "-"], badge: "9.0V", params: { capacityMah: 550, internalEsr: 1.5 } },
-  { kind: "battery_car", category: "Power", label: "12V Car Battery", defaultVal: 12.6, unit: "V", pins: ["+", "-"], badge: "12V 60Ah", params: { capacityMah: 60000, internalEsr: 0.015 } },
+  { kind: "battery_car", category: "Power", label: "12V Car Battery", defaultVal: 12.6, unit: "V", pins: ["+", "-"], badge: "12V 75Ah", params: { capacityMah: 75000, internalEsr: 0.015 } },
+  { kind: "ignition_switch", category: "Power", label: "Ignition Switch", defaultVal: 12, unit: "V", pins: ["BAT", "ACC", "RUN", "START"], badge: "KEY SW", params: { ignitionPos: "OFF" } },
+  { kind: "blade_fuse", category: "Power", label: "Blade Fuse (ATO)", defaultVal: 3, unit: "A", pins: ["IN", "OUT"], badge: "1–20A", params: { fuseBlown: false } },
+  { kind: "relay_12v_spdt", category: "Passives", label: "12V SPDT Relay", defaultVal: 12, unit: "V", pins: ["86", "85", "30", "87a", "87"], badge: "30/87a", params: { weldedContact: false, coilSuppressed: true } },
+  { kind: "oneshot_timer", category: "Passives", label: "One-Shot Timer T1", defaultVal: 60, unit: "s", pins: ["V+", "GND", "TRIG", "COM", "NO"], badge: "1-SHOT", params: { standbyMa: 5, delaySec: 60, pulseActive: false, heldLockout: false, manualTrigger: false } },
+  { kind: "dual_door_sensor", category: "Sensors", label: "Dual Door Sensor", defaultVal: 0, unit: "Ω", pins: ["A1", "A2", "B1", "B2"], badge: "REED A+B", params: { doorOpen: false } },
+  { kind: "led_12v", category: "Outputs", label: "12V Panel LED", defaultVal: 12, unit: "V", pins: ["+", "-"], badge: "12V LED", params: { ledColor: "rose" } },
   { kind: "solar_panel", category: "Power", label: "Solar Panel 5V", defaultVal: 5.5, unit: "V", pins: ["+", "-"], badge: "SOLAR", params: { internalEsr: 8 } },
   { kind: "buck_converter", category: "Power", label: "DC-DC Buck", defaultVal: 5.0, unit: "V", pins: ["IN+", "GND", "OUT+"], badge: "12→5V" },
   { kind: "vsource", category: "Power", label: "Bench PSU", defaultVal: 5.0, unit: "V", pins: ["+", "-"], badge: "5-20V", params: { currentLimitA: 2.0 } },
@@ -813,9 +819,31 @@ export function FluxBenchApp() {
           const nextPressed = !c.params?.pressed;
           return { ...c, params: { ...c.params, pressed: nextPressed } };
         }
-        if (c.kind === "fuse") {
+        if (c.kind === "fuse" || c.kind === "blade_fuse") {
           flashToast(`${c.label}: Fuse Replaced (Intact)`);
           return { ...c, params: { ...c.params, fuseBlown: false } };
+        }
+        if (c.kind === "dual_door_sensor") {
+          const nextOpen = !c.params?.doorOpen;
+          flashToast(`Cargo Door: ${nextOpen ? "OPEN (A+B CLOSED)" : "CLOSED"}`);
+          return { ...c, params: { ...c.params, doorOpen: nextOpen } };
+        }
+        if (c.kind === "ignition_switch") {
+          const order = ["OFF", "ACC", "RUN", "START"] as const;
+          const curIdx = order.indexOf(c.params?.ignitionPos ?? "OFF");
+          const nextPos = order[(curIdx + 1) % order.length];
+          flashToast(`Ignition Key: ${nextPos}`);
+          return { ...c, params: { ...c.params, ignitionPos: nextPos } };
+        }
+        if (c.kind === "relay_12v_spdt") {
+          const nextWelded = !c.params?.weldedContact;
+          flashToast(`${c.label}: ${nextWelded ? "FAULT — 30-87a WELDED" : "Normal SPDT operation"}`);
+          return { ...c, params: { ...c.params, weldedContact: nextWelded } };
+        }
+        if (c.kind === "oneshot_timer") {
+          const nextPulse = !c.params?.pulseActive;
+          flashToast(`${c.label}: ${nextPulse ? "One-Shot 60s Pulse ACTIVE" : "Timer Reset / Ready"}`);
+          return { ...c, params: { ...c.params, pulseActive: nextPulse, heldLockout: false } };
         }
         if (c.kind === "pir_sensor") {
           const next = !c.params?.motionDetected;

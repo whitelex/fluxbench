@@ -62,6 +62,12 @@ export type ComponentKind =
   | "motor"
   | "servo"
   | "moisture"
+  | "relay_12v_spdt"
+  | "oneshot_timer"
+  | "dual_door_sensor"
+  | "ignition_switch"
+  | "led_12v"
+  | "blade_fuse"
   | "ground";
 
 export interface CircuitComponent {
@@ -107,6 +113,15 @@ export interface CircuitComponent {
     manualTrigger?: boolean;
     dipBits?: [boolean, boolean, boolean, boolean];
     chargePct?: number;
+    // Automotive 12V Security & Bench-Test params
+    doorOpen?: boolean;
+    ignitionPos?: "OFF" | "ACC" | "RUN" | "START";
+    standbyMa?: number;
+    weldedContact?: boolean;
+    coilSuppressed?: boolean;
+    pulseActive?: boolean;
+    pulseStartedAt?: number | null;
+    heldLockout?: boolean;
   };
   highlightedByAi?: boolean;
   optionalDropZone?: boolean;

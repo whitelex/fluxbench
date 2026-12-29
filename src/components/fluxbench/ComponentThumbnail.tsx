@@ -83,6 +83,63 @@ export function ComponentThumbnail({
         </g>
       )}
 
+      {kind === "relay_12v_spdt" && (
+        <g>
+          <rect x="-38" y="-22" width="76" height="44" rx="7" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+          <text x="0" y="-4" textAnchor="middle" fill="#38bdf8" fontSize="9.5" fontWeight="900" fontFamily="monospace">12V SPDT</text>
+          <text x="0" y="9" textAnchor="middle" fill="#cbd5e1" fontSize="7.5" fontFamily="monospace">30·87a·87</text>
+          <text x="0" y="18" textAnchor="middle" fill="#94a3b8" fontSize="6.5" fontFamily="monospace">86+ / 85−</text>
+        </g>
+      )}
+
+      {kind === "oneshot_timer" && (
+        <g>
+          <rect x="-40" y="-22" width="80" height="44" rx="7" fill="#172554" stroke="#f59e0b" strokeWidth="2" />
+          <text x="0" y="-4" textAnchor="middle" fill="#fcd34d" fontSize="9" fontWeight="900" fontFamily="monospace">1-SHOT T1</text>
+          <text x="0" y="9" textAnchor="middle" fill="#e0f2fe" fontSize="7.5" fontFamily="monospace">60s LOCKOUT</text>
+          <text x="0" y="18" textAnchor="middle" fill="#94a3b8" fontSize="6.5" fontFamily="monospace">V+·G·TR·C·NO</text>
+        </g>
+      )}
+
+      {kind === "dual_door_sensor" && (
+        <g>
+          <rect x="-38" y="-18" width="46" height="36" rx="5" fill="#1e293b" stroke="#22d3ee" strokeWidth="1.8" />
+          <rect x="18" y="-14" width="18" height="28" rx="4" fill="#334155" stroke="#f43f5e" strokeWidth="1.8" />
+          <line x1="8" y1="0" x2="18" y2="0" stroke="#94a3b8" strokeDasharray="2 2" strokeWidth="1.5" />
+          <text x="-15" y="-2" textAnchor="middle" fill="#67e8f9" fontSize="7.5" fontWeight="800" fontFamily="monospace">REED</text>
+          <text x="-15" y="9" textAnchor="middle" fill="#cbd5e1" fontSize="6.5" fontFamily="monospace">A + B</text>
+          <text x="27" y="3" textAnchor="middle" fill="#fda4af" fontSize="7" fontWeight="800">N/S</text>
+        </g>
+      )}
+
+      {kind === "ignition_switch" && (
+        <g>
+          <circle cx="0" cy="0" r="22" fill="#1e293b" stroke="#f59e0b" strokeWidth="2.2" />
+          <circle cx="0" cy="0" r="14" fill="#0f172a" stroke="#64748b" strokeWidth="1.5" />
+          <line x1="0" y1="0" x2="10" y2="-10" stroke="#fcd34d" strokeWidth="3.5" strokeLinecap="round" />
+          <text x="0" y="30" textAnchor="middle" fill="#fcd34d" fontSize="7" fontWeight="800" fontFamily="monospace">OFF·ACC·RUN·ST</text>
+        </g>
+      )}
+
+      {kind === "led_12v" && (
+        <g>
+          <line x1="-38" y1="0" x2="-18" y2="0" stroke="#ef4444" strokeWidth="3" />
+          <line x1="18" y1="0" x2="38" y2="0" stroke="#3b82f6" strokeWidth="3" />
+          <circle cx="0" cy="0" r="17" fill="#450a0a" stroke="#f43f5e" strokeWidth="2.5" />
+          <circle cx="0" cy="0" r="10" fill="#ef4444" />
+          <text x="0" y="3" textAnchor="middle" fill="#fff" fontSize="7" fontWeight="900" fontFamily="monospace">12V</text>
+        </g>
+      )}
+
+      {kind === "blade_fuse" && (
+        <g>
+          <line x1="-38" y1="0" x2="-22" y2="0" stroke="#94a3b8" strokeWidth="3.5" />
+          <line x1="22" y1="0" x2="38" y2="0" stroke="#94a3b8" strokeWidth="3.5" />
+          <rect x="-22" y="-14" width="44" height="28" rx="5" fill="#7c3aed" stroke="#c4b5fd" strokeWidth="2" />
+          <text x="0" y="3.5" textAnchor="middle" fill="#ffffff" fontSize="9.5" fontWeight="900" fontFamily="monospace">FUSE</text>
+        </g>
+      )}
+
       {kind === "ground" && (
         <g>
           <line x1="0" y1="-20" x2="0" y2="0" stroke="#94a3b8" strokeWidth="3" />

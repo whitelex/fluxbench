@@ -452,6 +452,49 @@ export function runCircuitSimulation(
         const vDiff = Math.abs(getNetV(p0) - getNetV(p1));
         const tripped = Boolean(c.params?.fuseBlown) || (iter > 0 && vDiff / 0.1 > (c.value || 1.0));
         stampResistor(p0, p1, tripped ? 10_000_000 : 0.1);
+      } else if (c.kind === "blade_fuse" && p0 && p1) {
+        const vDiff = Math.abs(getNetV(p0) - getNetV(p1));
+        const ratingA = Math.max(0.5, c.value || 3.0);
+        const tripped = Boolean(c.params?.fuseBlown) || (iter > 0 && vDiff / 0.08 > ratingA);
+        stampResistor(p0, p1, tripped ? 10_000_000 : 0.08);
+      } else if (c.kind === "led_12v" && p0 && p1) {
+        // 12V panel indicator with internal current-limiting resistor (~600Ω)
+        stampResistor(p0, p1, 600);
+      } else if (c.kind === "dual_door_sensor" && p0 && p1 && p2 && p3) {
+        // Two electrically isolated dry contacts driven by one magnet (A1-A2, B1-B2)
+        const r = c.params?.doorOpen ? 0.15 : 10_000_000;
+        stampResistor(p0, p1, r);
+        stampResistor(p2, p3, r);
+      } else if (c.kind === "ignition_switch" && p0 && p1 && p2 && p3) {
+        // BAT (p0), ACC (p1), RUN (p2), START (p3)
+        const pos = c.params?.ignitionPos ?? "OFF";
+        stampResistor(p0, p1, pos === "ACC" || pos === "RUN" ? 0.15 : 10_000_000);
+        stampResistor(p0, p2, pos === "RUN" || pos === "START" ? 0.15 : 10_000_000);
+        stampResistor(p0, p3, pos === "START" ? 0.15 : 10_000_000);
+      } else if (c.kind === "relay_12v_spdt" && p0 && p1 && p2 && p3) {
+        // 86 (p0 coil+), 85 (p1 coil-), 30 (p2 COM), 87a (p3 NC), 87 (p4 NO)
+        const p4 = c.pins[4] ? ds.find(pinKey(c.id, c.pins[4])) : null;
+        stampResistor(p0, p1, 85); // Typical ~85Ω 12V automotive coil (~140mA)
+        const coilV = getNetV(p0) - getNetV(p1);
+        const energized = coilV >= 7.5;
+        const welded = Boolean(c.params?.weldedContact);
+        stampResistor(p2, p3, welded || !energized ? 0.12 : 10_000_000);
+        if (p4) stampResistor(p2, p4, energized ? 0.12 : 10_000_000);
+      } else if (c.kind === "oneshot_timer" && p0 && p1 && p2 && p3) {
+        // V+ (p0), GND (p1), TRIG (p2), COM (p3), NO (p4)
+        const p4 = c.pins[4] ? ds.find(pinKey(c.id, c.pins[4])) : null;
+        const standbyA = Math.max(0.001, (c.params?.standbyMa ?? 5) / 1000);
+        const standbyR = Math.max(100, 12.6 / standbyA);
+        stampResistor(p0, p1, standbyR);
+        // Weak internal pull-up on TRIG (~10kΩ) so grounded dry contact drops TRIG LOW
+        stampResistor(p0, p2, 10_000);
+        const vSup = getNetV(p0) - getNetV(p1);
+        const trigLow = vSup >= 8.5 && getNetV(p2) - getNetV(p1) < 2.0;
+        const pulseOn =
+          vSup >= 8.5 &&
+          !c.params?.heldLockout &&
+          (Boolean(c.params?.pulseActive) || (trigLow && Boolean(c.params?.manualTrigger)));
+        if (p4) stampResistor(p3, p4, pulseOn ? 0.15 : 10_000_000);
       } else if (c.kind === "switch" && p0 && p1) {
         const closed = c.params?.closed !== false;
         stampResistor(p0, p1, closed ? 0.15 : 10_000_000);
@@ -749,6 +792,65 @@ export function runCircuitSimulation(
           componentId: c.id,
         });
       }
+    } else if (c.kind === "blade_fuse") {
+      const ratingA = Math.max(0.5, c.value || 3.0);
+      const estI = vDrop / 0.08;
+      fuseTripped = Boolean(c.params?.fuseBlown) || estI > ratingA;
+      currentA = fuseTripped ? 0 : estI;
+      stateLabel = fuseTripped ? `BLOWN (${ratingA}A)` : `${ratingA}A OK`;
+      if (fuseTripped) {
+        overcurrentSmoke = true;
+        drcIssues.push({
+          id: `bfuse-${c.id}`,
+          severity: "error",
+          message: `${c.label} (${ratingA}A blade fuse) blew — reset or check downstream load.`,
+          componentId: c.id,
+        });
+      }
+    } else if (c.kind === "led_12v") {
+      currentA = Math.max(0, v0 - v1) / 600;
+      powerW = Math.max(0, v0 - v1) * currentA;
+      litIntensity = Math.min(1, Math.max(0, (v0 - v1 - 4.5) / 7.5));
+      stateLabel = litIntensity > 0.2 ? "ON (12V)" : "OFF";
+    } else if (c.kind === "dual_door_sensor") {
+      const open = Boolean(c.params?.doorOpen);
+      litIntensity = open ? 1 : 0;
+      stateLabel = open ? "DOOR OPEN (A+B CLOSED)" : "DOOR CLOSED";
+    } else if (c.kind === "ignition_switch") {
+      const pos = c.params?.ignitionPos ?? "OFF";
+      litIntensity = pos === "RUN" || pos === "START" ? 1 : pos === "ACC" ? 0.5 : 0;
+      stateLabel = `KEY: ${pos}`;
+    } else if (c.kind === "relay_12v_spdt") {
+      const coilV = v0 - v1;
+      relayEnergized = coilV >= 7.5;
+      currentA = Math.max(0, coilV / 85);
+      litIntensity = relayEnergized ? 1 : 0;
+      stateLabel = c.params?.weldedContact
+        ? "FAULT: 30-87a WELDED"
+        : relayEnergized
+        ? "IGN ON: 30→87 (87a OPEN)"
+        : "ARMED: 30→87a (NC)";
+    } else if (c.kind === "oneshot_timer") {
+      const vSup = v0 - v1;
+      const standbyMa = c.params?.standbyMa ?? 5;
+      currentA = vSup >= 8.5 ? standbyMa / 1000 : 0;
+      const trigLow = vSup >= 8.5 && v2 - v1 < 2.0;
+      const pulseOn =
+        vSup >= 8.5 &&
+        !c.params?.heldLockout &&
+        (Boolean(c.params?.pulseActive) || (trigLow && Boolean(c.params?.manualTrigger)));
+      relayEnergized = pulseOn;
+      litIntensity = pulseOn ? 1 : vSup >= 8.5 ? 0.35 : 0;
+      stateLabel =
+        vSup < 8.5
+          ? "UNPOWERED"
+          : c.params?.heldLockout
+          ? "LOCKOUT (HELD >60s)"
+          : pulseOn
+          ? `SIREN PULSE (${c.value || 60}s)`
+          : trigLow
+          ? `TRIG LOW (${standbyMa}mA)`
+          : `ARMED (${standbyMa}mA)`;
     } else if (c.kind === "switch") {
       const closed = c.params?.closed !== false;
       currentA = closed ? vDrop / 0.15 : 0;

@@ -105,11 +105,21 @@ const DIFFICULTY_RANK: Record<string, number> = {
   Starter: 0,
   Beginner: 1,
   Intermediate: 2,
-  Pro: 3,
+  Advanced: 3,
+  Pro: 4,
+};
+
+const LEVEL_META: Record<string, { label: string; short: string; badge: string }> = {
+  Starter: { label: "Level 1 · Starter", short: "L1", badge: "bg-emerald-100 text-emerald-800 border-emerald-200" },
+  Beginner: { label: "Level 2 · Beginner", short: "L2", badge: "bg-sky-100 text-sky-800 border-sky-200" },
+  Intermediate: { label: "Level 3 · Intermediate", short: "L3", badge: "bg-amber-100 text-amber-800 border-amber-200" },
+  Advanced: { label: "Level 4 · Advanced", short: "L4", badge: "bg-rose-100 text-rose-800 border-rose-200" },
+  Pro: { label: "Level 5 · Pro Lab", short: "L5", badge: "bg-violet-100 text-violet-800 border-violet-200" },
 };
 
 /** Clear concept-taught labels so learners immediately know what each lesson covers. */
 const COURSE_CONCEPTS: Record<string, string[]> = {
+  "van-cargo-door-alarm": ["12V SPDT 30/87a", "One-Shot Timer", "Dual Isolated Reed"],
   "breadboard-basics-quest": ["Breadboard", "Power Rails", "5-Hole Strips"],
   "coin-flashlight-quest": ["Series Loop", "Switch Control", "No Breadboard"],
   "solar-sunbeam-lamp": ["Solar Power", "DC Loop", "Current Limiting"],
@@ -330,7 +340,7 @@ export function KidsAcademyView({
   };
 
   if (subView === "hub") {
-    const filters = ["All", "Starter", "Beginner", "Intermediate"];
+    const filters = ["All", "Starter", "Beginner", "Intermediate", "Advanced", "Pro"];
     const sortedCards = [...KIDS_GALLERY_CARDS].sort(
       (a, b) => (DIFFICULTY_RANK[a.difficulty] ?? 9) - (DIFFICULTY_RANK[b.difficulty] ?? 9)
     );
@@ -363,6 +373,12 @@ export function KidsAcademyView({
                 className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow cursor-pointer"
               >
                 Start #1: Flashlight Loop
+              </button>
+              <button
+                onClick={() => startQuest("van-cargo-door-alarm")}
+                className="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm shadow cursor-pointer"
+              >
+                L4 Advanced: Van Door Alarm
               </button>
               <button
                 onClick={() => startQuest("breadboard-basics-quest")}
@@ -418,22 +434,30 @@ export function KidsAcademyView({
           )}
         </div>
 
-        {/* Filter Pills */}
+        {/* Multi-Tier Level Filter Pills */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-2">
-            {filters.map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-                  filter === f
-                    ? "bg-teal-600 text-white shadow-sm"
-                    : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
-                }`}
-              >
-                {f === "All" ? `All ${KIDS_GALLERY_CARDS.length} Courses` : f}
-              </button>
-            ))}
+          <div className="flex flex-wrap gap-1.5">
+            {filters.map((f) => {
+              const count =
+                f === "All"
+                  ? sortedCards.length
+                  : sortedCards.filter((c) => c.difficulty === f).length;
+              if (f !== "All" && count === 0) return null;
+              const label = f === "All" ? `All ${count} Labs` : `${LEVEL_META[f]?.label ?? f} (${count})`;
+              return (
+                <button
+                  key={f}
+                  onClick={() => setFilter(f)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                    filter === f
+                      ? "bg-teal-700 text-white shadow-sm"
+                      : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
           <button
             onClick={() => setSubView("quest")}
@@ -491,15 +515,11 @@ export function KidsAcademyView({
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
                     <span
-                      className={`px-2 py-0.5 rounded-full ${
-                        card.difficulty === "Starter"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : card.difficulty === "Beginner"
-                          ? "bg-sky-100 text-sky-800"
-                          : "bg-amber-100 text-amber-800"
+                      className={`px-2 py-0.5 rounded-full border ${
+                        LEVEL_META[card.difficulty]?.badge ?? "bg-slate-100 text-slate-700 border-slate-200"
                       }`}
                     >
-                      {card.difficulty} • {card.time}
+                      {LEVEL_META[card.difficulty]?.short ?? card.difficulty} • {card.difficulty} • {card.time}
                     </span>
                     <span className="text-teal-700 font-mono">{stepCount} steps</span>
                   </div>
@@ -1168,6 +1188,79 @@ export function KidsAcademyView({
             />
 
             {/* Interactive 4-Key Musical Banana Piano Deck */}
+            {activeProject.id === "van-cargo-door-alarm" && (() => {
+              const ign = components.find((c) => c.kind === "ignition_switch");
+              const door = components.find((c) => c.kind === "dual_door_sensor");
+              const s1 = components.find((c) => c.id === "s1");
+              const t1 = components.find((c) => c.kind === "oneshot_timer");
+              const standbyMa = t1?.params?.standbyMa ?? 5;
+              const armed = s1?.params?.closed !== false && (ign?.params?.ignitionPos ?? "OFF") === "OFF";
+              const totalDrawMa = 25 + (armed ? standbyMa : 0);
+              const daysReserve = (37.5 / (totalDrawMa / 1000) / 24).toFixed(1);
+              return (
+                <div className="rounded-xl bg-slate-900 border border-slate-700 p-3 text-xs text-slate-200 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-amber-300">🚐 Live Bench Controls &amp; 75Ah Parasitic Draw</span>
+                    <span className="font-mono text-[11px] text-emerald-300">
+                      Draw: {totalDrawMa} mA • ~{daysReserve} days to 50% reserve
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(["OFF", "ACC", "RUN", "START"] as const).map((pos) => (
+                      <button
+                        key={pos}
+                        type="button"
+                        disabled={!ign}
+                        onClick={() => ign && onUpdateCompParam(ign.id, { ignitionPos: pos })}
+                        className={`px-2.5 py-1 rounded-lg font-mono font-bold text-[11px] cursor-pointer border disabled:opacity-40 ${
+                          (ign?.params?.ignitionPos ?? "OFF") === pos
+                            ? "bg-amber-400 text-slate-950 border-amber-300"
+                            : "bg-slate-800 text-slate-300 border-slate-600"
+                        }`}
+                      >
+                        KEY: {pos}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      disabled={!s1}
+                      onClick={() => s1 && onUpdateCompParam(s1.id, { closed: s1.params?.closed === false })}
+                      className={`px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer border disabled:opacity-40 ${
+                        s1?.params?.closed !== false
+                          ? "bg-emerald-500 text-slate-950 border-emerald-400"
+                          : "bg-slate-800 text-slate-300 border-slate-600"
+                      }`}
+                    >
+                      S1 ARM: {s1?.params?.closed !== false ? "ON" : "OFF"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!door}
+                      onClick={() => door && onUpdateCompParam(door.id, { doorOpen: !door.params?.doorOpen })}
+                      className={`px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer border disabled:opacity-40 ${
+                        door?.params?.doorOpen
+                          ? "bg-rose-500 text-white border-rose-400"
+                          : "bg-slate-800 text-slate-300 border-slate-600"
+                      }`}
+                    >
+                      DOOR: {door?.params?.doorOpen ? "OPEN" : "CLOSED"}
+                    </button>
+                    <select
+                      value={standbyMa}
+                      disabled={!t1}
+                      onChange={(e) => t1 && onUpdateCompParam(t1.id, { standbyMa: Number(e.target.value) })}
+                      className="rounded-lg bg-slate-800 border border-slate-600 px-2 py-1 font-mono text-[11px] text-cyan-300 cursor-pointer"
+                    >
+                      <option value={0}>0 mA (Disarmed)</option>
+                      <option value={2}>2 mA T1</option>
+                      <option value={5}>5 mA T1</option>
+                      <option value={20}>20 mA T1</option>
+                      <option value={50}>50 mA T1</option>
+                    </select>
+                  </div>
+                </div>
+              );
+            })()}
             {isBananaPiano && (
               <div className="grid grid-cols-4 gap-2 pt-1">
                 {BANANA_KEYS.map((k) => {

@@ -881,7 +881,12 @@ export function BreadboardCanvas({
                   c.kind === "pir_sensor" ||
                   c.kind === "sound_sensor" ||
                   c.kind === "delay_timer" ||
-                  c.kind === "dip_switch"
+                  c.kind === "dip_switch" ||
+                  c.kind === "blade_fuse" ||
+                  c.kind === "dual_door_sensor" ||
+                  c.kind === "ignition_switch" ||
+                  c.kind === "oneshot_timer" ||
+                  c.kind === "relay_12v_spdt"
                 ) {
                   onToggleInteractive?.(c.id);
                 }
@@ -1618,6 +1623,136 @@ export function BreadboardCanvas({
                   </text>
                 </g>
               )}
+
+              {c.kind === "relay_12v_spdt" &&
+                (() => {
+                  const energized = Boolean(st?.relayEnergized);
+                  const welded = Boolean(c.params?.weldedContact);
+                  return (
+                    <g>
+                      {[-40, -20, 0, 20, 40].map((px, i) => (
+                        <line key={i} x1={px} y1="18" x2={px} y2="28" stroke="#94a3b8" strokeWidth="2.5" />
+                      ))}
+                      <rect
+                        x="-46"
+                        y="-24"
+                        width="92"
+                        height="44"
+                        rx="7"
+                        fill="#0f172a"
+                        stroke={welded ? "#f43f5e" : energized ? "#f59e0b" : "#38bdf8"}
+                        strokeWidth="2.2"
+                      />
+                      <text x="0" y="-6" textAnchor="middle" fill={welded ? "#fda4af" : energized ? "#fcd34d" : "#38bdf8"} fontSize="9.5" fontWeight="900" fontFamily="monospace">
+                        {welded ? "WELDED!" : energized ? "IGN: 30→87" : "NC: 30→87a"}
+                      </text>
+                      <text x="0" y="9" textAnchor="middle" fill="#cbd5e1" fontSize="7.5" fontFamily="monospace">
+                        12V SPDT • {c.label}
+                      </text>
+                    </g>
+                  );
+                })()}
+
+              {c.kind === "oneshot_timer" &&
+                (() => {
+                  const active = Boolean(st?.relayEnergized);
+                  const lockout = Boolean(c.params?.heldLockout);
+                  const vSup = st?.nodeVPos ?? 0;
+                  return (
+                    <g>
+                      {[-40, -20, 0, 20, 40].map((px, i) => (
+                        <line key={i} x1={px} y1="18" x2={px} y2="28" stroke="#94a3b8" strokeWidth="2.5" />
+                      ))}
+                      <rect
+                        x="-48"
+                        y="-24"
+                        width="96"
+                        height="44"
+                        rx="7"
+                        fill="#172554"
+                        stroke={active ? "#ef4444" : lockout ? "#a855f7" : vSup >= 8.5 ? "#10b981" : "#475569"}
+                        strokeWidth="2.2"
+                      />
+                      <text x="0" y="-6" textAnchor="middle" fill={active ? "#fca5a5" : lockout ? "#e9d5ff" : vSup >= 8.5 ? "#6ee7b7" : "#94a3b8"} fontSize="9" fontWeight="900" fontFamily="monospace">
+                        {vSup < 8.5 ? "UNPOWERED" : active ? `SIREN ${c.value || 60}s` : lockout ? "LOCKOUT" : "ARMED T1"}
+                      </text>
+                      <text x="0" y="9" textAnchor="middle" fill="#cbd5e1" fontSize="7.5" fontFamily="monospace">
+                        1-SHOT • {c.params?.standbyMa ?? 5}mA
+                      </text>
+                    </g>
+                  );
+                })()}
+
+              {c.kind === "dual_door_sensor" &&
+                (() => {
+                  const open = Boolean(c.params?.doorOpen);
+                  return (
+                    <g>
+                      {[-30, -10, 10, 30].map((px, i) => (
+                        <line key={i} x1={px} y1="16" x2={px} y2="26" stroke={i < 2 ? "#38bdf8" : "#f59e0b"} strokeWidth="2.5" />
+                      ))}
+                      <rect x="-38" y="-18" width="50" height="36" rx="5" fill="#1e293b" stroke={open ? "#f43f5e" : "#10b981"} strokeWidth="2" />
+                      <rect x={open ? 28 : 16} y="-14" width="18" height="28" rx="4" fill="#334155" stroke="#f43f5e" strokeWidth="1.8" />
+                      <text x="-13" y="-2" textAnchor="middle" fill={open ? "#fda4af" : "#6ee7b7"} fontSize="8" fontWeight="900" fontFamily="monospace">
+                        {open ? "OPEN!" : "SHUT"}
+                      </text>
+                      <text x="-13" y="9" textAnchor="middle" fill="#cbd5e1" fontSize="6.5" fontFamily="monospace">
+                        A+B REED
+                      </text>
+                    </g>
+                  );
+                })()}
+
+              {c.kind === "ignition_switch" &&
+                (() => {
+                  const pos = c.params?.ignitionPos ?? "OFF";
+                  return (
+                    <g>
+                      {[-30, -10, 10, 30].map((px, i) => (
+                        <line key={i} x1={px} y1="16" x2={px} y2="26" stroke="#f59e0b" strokeWidth="2.5" />
+                      ))}
+                      <rect x="-38" y="-20" width="76" height="38" rx="7" fill="#1e293b" stroke="#f59e0b" strokeWidth="2" />
+                      <text x="0" y="-3" textAnchor="middle" fill="#fcd34d" fontSize="10" fontWeight="900" fontFamily="monospace">
+                        KEY: {pos}
+                      </text>
+                      <text x="0" y="10" textAnchor="middle" fill="#94a3b8" fontSize="6.8" fontFamily="monospace">
+                        2×click to turn
+                      </text>
+                    </g>
+                  );
+                })()}
+
+              {c.kind === "led_12v" &&
+                (() => {
+                  const lit = st?.litIntensity ?? 0;
+                  return (
+                    <g>
+                      <line x1="-30" y1="0" x2="-15" y2="0" stroke="#ef4444" strokeWidth="2.5" />
+                      <line x1="15" y1="0" x2="30" y2="0" stroke="#3b82f6" strokeWidth="2.5" />
+                      {lit > 0.15 && (
+                        <circle cx="0" cy="0" r={22 + lit * 8} fill="#f43f5e" opacity={lit * 0.45} filter="url(#glowCyan)" />
+                      )}
+                      <circle cx="0" cy="0" r="15" fill={lit > 0.15 ? "#ef4444" : "#450a0a"} stroke="#f43f5e" strokeWidth="2.2" />
+                      <text x="0" y="3.5" textAnchor="middle" fill="#fff" fontSize="7.5" fontWeight="900" fontFamily="monospace">12V</text>
+                    </g>
+                  );
+                })()}
+
+              {c.kind === "blade_fuse" &&
+                (() => {
+                  const blown = Boolean(st?.fuseTripped || c.params?.fuseBlown);
+                  const amps = c.value || 3;
+                  return (
+                    <g>
+                      <line x1="-30" y1="0" x2="-20" y2="0" stroke="#94a3b8" strokeWidth="3" />
+                      <line x1="20" y1="0" x2="30" y2="0" stroke="#94a3b8" strokeWidth="3" />
+                      <rect x="-20" y="-13" width="40" height="26" rx="5" fill={blown ? "#7f1d1d" : "#6d28d9"} stroke={blown ? "#f87171" : "#c4b5fd"} strokeWidth="2" />
+                      <text x="0" y="3.5" textAnchor="middle" fill="#ffffff" fontSize="9.5" fontWeight="900" fontFamily="monospace">
+                        {blown ? "BLWN" : `${amps}A`}
+                      </text>
+                    </g>
+                  );
+                })()}
 
               {c.kind === "delay_timer" &&
                 (() => {

@@ -110,6 +110,15 @@ function getBasePinOffset(comp: CircuitComponent, pin: string): { dx: number; dy
     case "delay_timer":
     case "dip_switch":
       return { dx: -30 + idx * 20, dy: 24 };
+    case "relay_12v_spdt":
+    case "oneshot_timer":
+      return { dx: -40 + idx * 20, dy: 28 };
+    case "dual_door_sensor":
+    case "ignition_switch":
+      return { dx: -30 + idx * 20, dy: 26 };
+    case "led_12v":
+    case "blade_fuse":
+      return { dx: idx === 0 ? -30 : 30, dy: 0 };
     case "motor":
     case "switch":
     case "button":
