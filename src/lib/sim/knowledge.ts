@@ -585,6 +585,14 @@ export const COMPONENT_KNOWLEDGE: Record<ComponentKind, ComponentKnowledge> = {
     typicalSpec: "12 V • F1 1A (IGN) • F2 3A (CONST) • F3 5A • GND Bus",
     guideChapter: "batteries",
   },
+  breadboard: {
+    title: "Solderless Breadboard",
+    summary: "An optional prototyping board with hidden metal clips so you can plug in parts and share power rails without soldering. Add it when you want rails and columns, or delete it to wire parts directly!",
+    howToUse: "Red (+) and blue (−) rails run sideways. Columns a–e and f–j connect up & down in groups of 5 separated by the center trench.",
+    analogy: "A LEGO baseplate for electronics with secret metal tunnels underneath.",
+    typicalSpec: "22–40 columns • Dual power rails • No soldering",
+    guideChapter: "breadboard",
+  },
   delay_timer: {
     title: "Timed Delay Relay Module",
     summary: "Adjustable countdown timer switch (0.5s–15s) supporting Delay-ON, Delay-OFF (dome light auto-shutoff), and Cycle Flasher (hazard blink) modes.",

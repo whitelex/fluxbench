@@ -69,6 +69,7 @@ export type ComponentKind =
   | "led_12v"
   | "blade_fuse"
   | "fuse_box"
+  | "breadboard"
   | "ground";
 
 export interface CircuitComponent {

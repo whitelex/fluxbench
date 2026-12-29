@@ -153,6 +153,23 @@ export function ComponentThumbnail({
         </g>
       )}
 
+      {kind === "breadboard" && (
+        <g>
+          <rect x="-44" y="-22" width="88" height="44" rx="6" fill="#f8fafc" stroke="#94a3b8" strokeWidth="2" />
+          <line x1="-38" y1="-15" x2="38" y2="-15" stroke="#ef4444" strokeWidth="2" />
+          <line x1="-38" y1="-10" x2="38" y2="-10" stroke="#3b82f6" strokeWidth="2" />
+          <line x1="-38" y1="10" x2="38" y2="10" stroke="#ef4444" strokeWidth="2" />
+          <line x1="-38" y1="15" x2="38" y2="15" stroke="#3b82f6" strokeWidth="2" />
+          <rect x="-38" y="-2.5" width="76" height="5" rx="2" fill="#cbd5e1" />
+          {[-28, -14, 0, 14, 28].map((hx) => (
+            <g key={hx}>
+              <circle cx={hx} cy="-6" r="1.4" fill="#475569" />
+              <circle cx={hx} cy="6" r="1.4" fill="#475569" />
+            </g>
+          ))}
+        </g>
+      )}
+
       {kind === "ground" && (
         <g>
           <line x1="0" y1="-20" x2="0" y2="0" stroke="#94a3b8" strokeWidth="3" />

@@ -207,7 +207,6 @@ export function KidsAcademyView({
   const [trayTab, setTrayTab] = useState<"course" | "all">("course");
   const [traySearch, setTraySearch] = useState("");
   const [showGhosts, setShowGhosts] = useState(true);
-  const [showBreadboard, setShowBreadboard] = useState(false);
   const [drawMode, setDrawMode] = useState(false);
   const [labelMode, setLabelMode] = useState(false);
   const [infoKind, setInfoKind] = useState<ComponentKind | null>(null);
@@ -219,12 +218,6 @@ export function KidsAcademyView({
   const startQuest = (presetId: string) => {
     setPianoPlayed(false);
     setTrayTab("course");
-    // Only show the breadboard by default for labs that explicitly use breadboard rails/holes
-    const preset = CIRCUIT_PRESETS.find((p) => p.id === presetId);
-    const usesBb =
-      presetId === "breadboard-basics-quest" ||
-      (preset?.wires.some((w) => w.fromComp === "__breadboard__" || w.toComp === "__breadboard__") ?? false);
-    setShowBreadboard(usesBb);
     onStartBlankQuest(presetId);
     setSubView("quest");
   };
@@ -1015,17 +1008,6 @@ export function KidsAcademyView({
                 >
                   Note
                 </button>
-                <button
-                  onClick={() => setShowBreadboard((v) => !v)}
-                  className={`px-2.5 py-1 rounded-full border font-semibold cursor-pointer ${
-                    showBreadboard
-                      ? "bg-cyan-100 text-cyan-800 border-cyan-300"
-                      : "bg-slate-100 text-slate-600 border-slate-300"
-                  }`}
-                  title="Show or hide the breadboard (direct pin-to-pin wiring works either way!)"
-                >
-                  {showBreadboard ? "Breadboard: ON" : "Breadboard: OFF"}
-                </button>
 
                 <button
                   onClick={() => setShowGhosts((g) => !g)}
@@ -1285,7 +1267,6 @@ export function KidsAcademyView({
               guideGhosts={guideGhosts}
               breadboardCols={breadboardCols}
               onChangeBreadboardCols={onChangeBreadboardCols}
-              showBreadboard={showBreadboard}
               drawings={drawings}
               labels={labels}
               drawMode={drawMode}

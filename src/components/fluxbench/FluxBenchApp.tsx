@@ -113,6 +113,7 @@ const PALETTE_ITEMS: PaletteItem[] = [
   { kind: "ground", category: "Power", label: "Ground (GND)", defaultVal: 0, unit: "V", pins: ["GND"], badge: "0V" },
 
   // Passives & Controls
+  { kind: "breadboard", category: "Passives", label: "Breadboard", defaultVal: 22, unit: "cols", pins: ["RAIL_TOP_POS@0"], badge: "BOARD" },
   { kind: "resistor", category: "Passives", label: "Resistor", defaultVal: 330, unit: "Ω", pins: ["A", "B"], badge: "330Ω" },
   { kind: "capacitor", category: "Passives", label: "Capacitor", defaultVal: 10, unit: "µF", pins: ["+", "-"], badge: "10µF" },
   { kind: "supercapacitor", category: "Passives", label: "1F Supercapacitor", defaultVal: 5.0, unit: "V", pins: ["+", "-"], badge: "1.0F", params: { chargePct: 0 } },
@@ -213,7 +214,6 @@ export function FluxBenchApp() {
   const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
   const [wireMode, setWireMode] = useState(false);
   const [orthogonalWires, setOrthogonalWires] = useState(false);
-  const [showBreadboard, setShowBreadboard] = useState(true);
   const [breadboardCols, setBreadboardCols] = useState(22);
   const [activeWireColor, setActiveWireColor] = useState<string>("#22d3ee");
   const [paletteSearch, setPaletteSearch] = useState("");
@@ -758,6 +758,33 @@ export function FluxBenchApp() {
   );
 
   const handleAddComponent = (item: PaletteItem) => {
+    if (item.kind === "breadboard") {
+      const existing = components.find((c) => c.kind === "breadboard");
+      if (existing) {
+        setSelectedId(existing.id);
+        setSelectedWireId(null);
+        flashToast("Breadboard is already on the canvas — click its border to select or delete.");
+        return;
+      }
+      pushHistory();
+      const bbComp: CircuitComponent = {
+        id: "breadboard_1",
+        kind: "breadboard",
+        label: "Breadboard",
+        x: 340,
+        y: 196,
+        schX: 340,
+        schY: 196,
+        value: breadboardCols,
+        unit: "cols",
+        pins: ["RAIL_TOP_POS@0"],
+      };
+      setComponents((prev) => [bbComp, ...prev]);
+      setSelectedId(bbComp.id);
+      setSelectedWireId(null);
+      flashToast("Added Breadboard — click its border anytime to remove it.");
+      return;
+    }
     pushHistory();
     const id = `${item.kind}_${Date.now().toString().slice(-3)}`;
     const idx = components.length;
@@ -962,9 +989,18 @@ export function FluxBenchApp() {
 
   const handleDeleteSelected = () => {
     if (selectedId) {
+      const target = components.find((c) => c.id === selectedId);
       pushHistory();
       setComponents((prev) => prev.filter((c) => c.id !== selectedId));
-      setWires((prev) => prev.filter((w) => w.fromComp !== selectedId && w.toComp !== selectedId));
+      setWires((prev) =>
+        prev.filter((w) => {
+          if (w.fromComp === selectedId || w.toComp === selectedId) return false;
+          if (target?.kind === "breadboard" && (w.fromComp === "__breadboard__" || w.toComp === "__breadboard__")) {
+            return false;
+          }
+          return true;
+        })
+      );
       setSelectedId(null);
     } else if (selectedWireId) {
       pushHistory();
@@ -1788,17 +1824,6 @@ export function FluxBenchApp() {
                   </button>
                 )}
                 <button
-                  onClick={() => setShowBreadboard((b) => !b)}
-                  title="Show or hide breadboard (direct point-to-point wiring works either way!)"
-                  className={`px-2.5 py-1 rounded-full border cursor-pointer ${
-                    showBreadboard
-                      ? "bg-teal-500/20 border-teal-400/50 text-teal-300"
-                      : "bg-[#141821] border-[#262c3a] text-slate-400"
-                  }`}
-                >
-                  {showBreadboard ? "Breadboard: ON" : "Breadboard: OFF"}
-                </button>
-                <button
                   onClick={() => {
                     setDrawMode((v) => !v);
                     setLabelMode(false);
@@ -1993,7 +2018,6 @@ export function FluxBenchApp() {
                   }
                   breadboardCols={breadboardCols}
                   onChangeBreadboardCols={setBreadboardCols}
-                  showBreadboard={showBreadboard}
                   drawings={drawings}
                   labels={labels}
                   drawMode={drawMode}

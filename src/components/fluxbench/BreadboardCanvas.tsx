@@ -55,7 +55,6 @@ interface BreadboardCanvasProps {
   guideGhosts?: { id: string; label: string; x: number; y: number }[];
   breadboardCols?: number;
   onChangeBreadboardCols?: (cols: number) => void;
-  showBreadboard?: boolean;
   drawings?: CanvasDrawing[];
   labels?: CanvasLabel[];
   drawMode?: boolean;
@@ -151,7 +150,6 @@ export function BreadboardCanvas({
   guideGhosts = [],
   breadboardCols: controlledCols,
   onChangeBreadboardCols,
-  showBreadboard = true,
   drawings = [],
   labels = [],
   drawMode = false,
@@ -159,6 +157,12 @@ export function BreadboardCanvas({
   onAddDrawing,
   onAddLabel,
 }: BreadboardCanvasProps) {
+  const breadboardComp = components.find((c) => c.kind === "breadboard");
+  const hasBreadboard =
+    Boolean(breadboardComp) ||
+    wires.some((w) => w.fromComp === "__breadboard__" || w.toComp === "__breadboard__");
+  const isBreadboardSelected = Boolean(breadboardComp && selectedId === breadboardComp.id);
+
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [internalCols, setInternalCols] = useState(BB_COLS);
   const cols = controlledCols ?? internalCols;
@@ -739,16 +743,23 @@ export function BreadboardCanvas({
           )}
         </g>
 
-        {/* LAYER 1: Realistic Tactile Breadboard Base (Optional — toggleable for direct point-to-point wiring!) */}
-        {showBreadboard && (
+        {/* LAYER 1: Optional Breadboard Component (rendered when added as a component or used by wires) */}
+        {hasBreadboard && (
         <g transform="translate(115, 58)">
           <rect
             width={bbWidth}
             height="276"
             rx="16"
             fill={showThermal ? "#161c33" : kidsTheme ? "#ffffff" : "#e7edf5"}
-            stroke={showThermal ? "#334155" : kidsTheme ? "#cbd5e1" : "#94a3b8"}
-            strokeWidth="2"
+            stroke={isBreadboardSelected ? "#22d3ee" : showThermal ? "#334155" : kidsTheme ? "#cbd5e1" : "#94a3b8"}
+            strokeWidth={isBreadboardSelected ? "3.5" : "2"}
+            className={breadboardComp ? "cursor-pointer" : undefined}
+            onClick={(e) => {
+              if (!breadboardComp) return;
+              e.stopPropagation();
+              onSelectWire?.(null);
+              onSelectComponent(breadboardComp.id);
+            }}
           />
           <line
             x1="22"
@@ -974,6 +985,7 @@ export function BreadboardCanvas({
 
         {/* LAYER 3: Component Bodies (Rendered BEFORE Wires & Pins so wires/terminals are NEVER hidden behind batteries!) */}
         {components.map((c) => {
+          if (c.kind === "breadboard") return null;
           const st = telemetry.componentStats[c.id];
           const isSelected = selectedId === c.id;
 
