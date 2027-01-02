@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   Bot,
@@ -288,6 +289,158 @@ export function WelcomeHomeView({
           </span>
         </button>
       </section>
+
+      {/* AI Circuit Design & MCP Server Highlight */}
+      <section
+        className={`rounded-3xl border p-6 sm:p-8 space-y-5 ${
+          isLight
+            ? "bg-gradient-to-br from-violet-50 via-white to-cyan-50 border-violet-200"
+            : "bg-gradient-to-br from-violet-950/35 via-[#121723] to-cyan-950/25 border-violet-500/30"
+        }`}
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-violet-500/15 text-violet-300 border border-violet-400/30">
+              <Bot className="w-3.5 h-3.5" />
+              <span>Model Context Protocol (MCP v2.0) • SPICE-Verified AI</span>
+            </div>
+            <h2
+              className={`text-xl sm:text-2xl font-extrabold tracking-tight ${
+                isLight ? "text-slate-900" : "text-white"
+              }`}
+            >
+              AI Circuit Design &amp; MCP Server for Claude, Cursor &amp; Windsurf
+            </h2>
+            <p className={`text-sm leading-relaxed ${isLight ? "text-slate-600" : "text-slate-300"}`}>
+              Stop debugging hallucinated LLM schematics. Connect your AI coding agent directly to
+              FluxBench&apos;s live Streamable HTTP MCP server (<code className="font-mono text-xs">/api/mcp</code>)
+              so Claude, Cursor, Windsurf, or Antigravity can pick from 56+ real components, run
+              Modified Nodal Analysis (MNA) SPICE checks, inspect waveforms, and save verified
+              circuits straight into your cloud library.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              href="/mcp"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs sm:text-sm transition"
+            >
+              <span>MCP Server Setup Guide</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/ai-circuit-design"
+              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border font-semibold text-xs sm:text-sm transition ${
+                isLight
+                  ? "bg-white hover:bg-slate-50 border-slate-300 text-slate-800"
+                  : "bg-[#161d2d] hover:bg-[#1e273c] border-[#2c3650] text-slate-100"
+              }`}
+            >
+              <span>AI Circuit Designer</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Explore Tools & Guides Directory (Crawlable Internal Links) */}
+      <footer
+        className={`pt-8 border-t space-y-4 ${
+          isLight ? "border-slate-200" : "border-[#232b3b]"
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className={`text-sm font-bold uppercase tracking-wider ${isLight ? "text-slate-700" : "text-slate-300"}`}>
+            Explore FluxBench Simulators, AI Tools &amp; Guides
+          </h2>
+          <span className={`text-xs ${isLight ? "text-slate-500" : "text-slate-400"}`}>
+            Free Browser Electronics Studio • No Download Required
+          </span>
+        </div>
+        <nav
+          aria-label="FluxBench tools and guides"
+          className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm"
+        >
+          <Link
+            href="/mcp"
+            className={`rounded-xl border px-3.5 py-2.5 font-medium transition ${
+              isLight
+                ? "bg-white border-slate-200 hover:border-violet-400 text-slate-800"
+                : "bg-[#121723] border-[#232b3b] hover:border-violet-400/60 text-slate-200"
+            }`}
+          >
+            MCP Server for Claude &amp; Cursor
+          </Link>
+          <Link
+            href="/ai-circuit-design"
+            className={`rounded-xl border px-3.5 py-2.5 font-medium transition ${
+              isLight
+                ? "bg-white border-slate-200 hover:border-cyan-400 text-slate-800"
+                : "bg-[#121723] border-[#232b3b] hover:border-cyan-400/60 text-slate-200"
+            }`}
+          >
+            AI Circuit &amp; Schematic Generator
+          </Link>
+          <Link
+            href="/ai-pcb-design"
+            className={`rounded-xl border px-3.5 py-2.5 font-medium transition ${
+              isLight
+                ? "bg-white border-slate-200 hover:border-emerald-400 text-slate-800"
+                : "bg-[#121723] border-[#232b3b] hover:border-emerald-400/60 text-slate-200"
+            }`}
+          >
+            AI PCB &amp; 3D Board Design
+          </Link>
+          <Link
+            href="/breadboard-simulator"
+            className={`rounded-xl border px-3.5 py-2.5 font-medium transition ${
+              isLight
+                ? "bg-white border-slate-200 hover:border-cyan-400 text-slate-800"
+                : "bg-[#121723] border-[#232b3b] hover:border-cyan-400/60 text-slate-200"
+            }`}
+          >
+            Virtual Breadboard Simulator
+          </Link>
+          <Link
+            href="/online-spice-simulator"
+            className={`rounded-xl border px-3.5 py-2.5 font-medium transition ${
+              isLight
+                ? "bg-white border-slate-200 hover:border-amber-400 text-slate-800"
+                : "bg-[#121723] border-[#232b3b] hover:border-amber-400/60 text-slate-200"
+            }`}
+          >
+            Online SPICE &amp; MNA Simulator
+          </Link>
+          <Link
+            href="/esp32-simulator"
+            className={`rounded-xl border px-3.5 py-2.5 font-medium transition ${
+              isLight
+                ? "bg-white border-slate-200 hover:border-sky-400 text-slate-800"
+                : "bg-[#121723] border-[#232b3b] hover:border-sky-400/60 text-slate-200"
+            }`}
+          >
+            ESP32, Arduino &amp; Pico Simulator
+          </Link>
+          <Link
+            href="/alternatives/tinkercad"
+            className={`rounded-xl border px-3.5 py-2.5 font-medium transition ${
+              isLight
+                ? "bg-white border-slate-200 hover:border-rose-400 text-slate-800"
+                : "bg-[#121723] border-[#232b3b] hover:border-rose-400/60 text-slate-200"
+            }`}
+          >
+            Tinkercad Circuits Alternative
+          </Link>
+          <Link
+            href="/labs"
+            className={`rounded-xl border px-3.5 py-2.5 font-medium transition ${
+              isLight
+                ? "bg-white border-slate-200 hover:border-teal-400 text-slate-800"
+                : "bg-[#121723] border-[#232b3b] hover:border-teal-400/60 text-slate-200"
+            }`}
+          >
+            21+ Electronics Learning Labs
+          </Link>
+        </nav>
+      </footer>
     </div>
   );
 }

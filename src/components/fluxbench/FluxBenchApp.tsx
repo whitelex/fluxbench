@@ -288,6 +288,9 @@ export function FluxBenchApp() {
       ) {
         setMode(view);
         setShowHome(false);
+        if (view === "analysis" || view === "pcb3d") {
+          setUiMode("pro");
+        }
       } else if (view === "home") {
         setShowHome(true);
       }
@@ -587,6 +590,18 @@ export function FluxBenchApp() {
       trafficPhase: "GREEN",
     }));
   }, []);
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlPreset = params.get("preset");
+      if (urlPreset) {
+        selectPreset(urlPreset);
+      }
+    } catch {
+      // ignore URL parse errors
+    }
+  }, [selectPreset]);
 
   useEffect(() => {
     if (!isSimulating) return;
